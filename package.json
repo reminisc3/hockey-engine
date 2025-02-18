@@ -10,6 +10,7 @@
   },
   "private": true,
   "dependencies": {
+<<<<<<< HEAD
     "@angular/animations": "^22.0.2",
     "@angular/cdk": "^21.2.14",
     "@angular/common": "^22.0.2",
@@ -22,6 +23,20 @@
     "@angular/platform-browser-dynamic": "^22.0.2",
     "@angular/router": "^22.0.2",
     "@angular/service-worker": "^22.0.2",
+=======
+    "@angular/animations": "^18.2.13",
+    "@angular/cdk": "^18.2.14",
+    "@angular/common": "^18.2.13",
+    "@angular/compiler": "^18.2.13",
+    "@angular/core": "^18.2.13",
+    "@angular/forms": "^18.2.13",
+    "@angular/material": "^18.2.14",
+    "@angular/material-experimental": "^17.3.7",
+    "@angular/platform-browser": "^18.2.13",
+    "@angular/platform-browser-dynamic": "^18.2.13",
+    "@angular/router": "^18.2.13",
+    "@angular/service-worker": "^18.2.13",
+>>>>>>> fc98bee9 (Update Packages)
     "dexie": "^3.2.0",
     "dexie-export-import": "^1.0.3",
     "ngx-flexible-layout": "^16.0.1",
