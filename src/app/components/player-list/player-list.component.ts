@@ -7,7 +7,10 @@ import { Player } from '../../models/player';
     selector: 'app-player-list',
     templateUrl: './player-list.component.html',
     styleUrls: ['./player-list.component.scss'],
+<<<<<<< HEAD
     changeDetection: ChangeDetectionStrategy.Eager,
+=======
+>>>>>>> 356a680d (Update packages)
     standalone: false
 })
 export class PlayerListComponent implements OnInit {

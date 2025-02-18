@@ -7,7 +7,10 @@ import { DatabaseService } from '../../services/database.service';
     selector: 'app-player',
     templateUrl: './player.component.html',
     styleUrls: ['./player.component.scss'],
+<<<<<<< HEAD
     changeDetection: ChangeDetectionStrategy.Eager,
+=======
+>>>>>>> 356a680d (Update packages)
     standalone: false
 })
 export class PlayerComponent implements OnInit {

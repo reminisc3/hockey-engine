@@ -7,7 +7,10 @@ import { DatabaseService } from '../../services/database.service';
     selector: 'app-team',
     templateUrl: './team.component.html',
     styleUrls: ['./team.component.scss'],
+<<<<<<< HEAD
     changeDetection: ChangeDetectionStrategy.Eager,
+=======
+>>>>>>> 356a680d (Update packages)
     standalone: false
 })
 export class TeamComponent implements OnInit {

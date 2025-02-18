@@ -4,7 +4,10 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
     selector: 'app-franchise-list',
     templateUrl: './franchise-list.component.html',
     styleUrls: ['./franchise-list.component.scss'],
+<<<<<<< HEAD
     changeDetection: ChangeDetectionStrategy.Eager,
+=======
+>>>>>>> 356a680d (Update packages)
     standalone: false
 })
 export class FranchiseListComponent implements OnInit {

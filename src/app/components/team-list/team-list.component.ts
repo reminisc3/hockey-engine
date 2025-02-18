@@ -6,7 +6,10 @@ import { Team } from '../../models/team';
     selector: 'app-team-list',
     templateUrl: './team-list.component.html',
     styleUrls: ['./team-list.component.scss'],
+<<<<<<< HEAD
     changeDetection: ChangeDetectionStrategy.Eager,
+=======
+>>>>>>> 356a680d (Update packages)
     standalone: false
 })
 export class TeamListComponent implements OnInit {

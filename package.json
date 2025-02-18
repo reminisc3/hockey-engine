@@ -11,6 +11,7 @@
   "private": true,
   "dependencies": {
 <<<<<<< HEAD
+<<<<<<< HEAD
     "@angular/animations": "^22.0.2",
     "@angular/cdk": "^21.2.14",
     "@angular/common": "^22.0.2",
@@ -25,29 +26,48 @@
     "@angular/service-worker": "^22.0.2",
 =======
     "@angular/animations": "^18.2.13",
+=======
+    "@angular/animations": "^19.1.6",
+>>>>>>> 356a680d (Update packages)
     "@angular/cdk": "^18.2.14",
-    "@angular/common": "^18.2.13",
-    "@angular/compiler": "^18.2.13",
-    "@angular/core": "^18.2.13",
-    "@angular/forms": "^18.2.13",
+    "@angular/common": "^19.1.6",
+    "@angular/compiler": "^19.1.6",
+    "@angular/core": "^19.1.6",
+    "@angular/forms": "^19.1.6",
     "@angular/material": "^18.2.14",
     "@angular/material-experimental": "^17.3.7",
+<<<<<<< HEAD
     "@angular/platform-browser": "^18.2.13",
     "@angular/platform-browser-dynamic": "^18.2.13",
     "@angular/router": "^18.2.13",
     "@angular/service-worker": "^18.2.13",
 >>>>>>> fc98bee9 (Update Packages)
+=======
+    "@angular/platform-browser": "^19.1.6",
+    "@angular/platform-browser-dynamic": "^19.1.6",
+    "@angular/router": "^19.1.6",
+    "@angular/service-worker": "^19.1.6",
+>>>>>>> 356a680d (Update packages)
     "dexie": "^3.2.0",
     "dexie-export-import": "^1.0.3",
     "ngx-flexible-layout": "^16.0.1",
     "rxjs": "~7.4.0",
     "tslib": "^2.3.0",
+<<<<<<< HEAD
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
     "@angular/build": "^22.0.3",
     "@angular/cli": "^22.0.3",
     "@angular/compiler-cli": "^22.0.2",
+=======
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^19.1.7",
+    "@angular/cli": "^19.1.7",
+    "@angular/compiler-cli": "^19.1.6",
+>>>>>>> 356a680d (Update packages)
     "@types/jasmine": "~3.10.0",
     "@types/node": "^26.0.0",
     "istanbul-lib-instrument": "^6.0.3",
