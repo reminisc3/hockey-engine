@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div class="app-container" fxLayout="column" fxFlexFill [class.app-mobile]="mobileQuery.matches">
   <mat-toolbar color="primary" class="app-toolbar" fxLayout="row" fxLayoutAlign="start center">
     <div fxLayout="row" fxLayoutAlign="start center" fxFlex>
@@ -11,6 +12,20 @@
     </div>
     @if (searchEnabled) {
       <div class="header-search-container" fxHide.xs fxFlex="50">
+=======
+  <div class="app-container" fxLayout="column" fxFlexFill [class.app-mobile]="isMobile()">
+    <mat-toolbar color="primary" class="app-toolbar" fxLayout="row" fxLayoutAlign="start center">
+      <div fxLayout="row" fxLayoutAlign="start center" fxFlex>
+        <button mat-icon-button aria-label="App Menu" (click)="appSideNav.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <button mat-icon-button aria-label="App Menu" routerLink="/">
+          <mat-icon matListIcon>sports_hockey</mat-icon>
+        </button>
+        <span class="app-title">{{title}}</span>
+      </div>
+      <div class="header-search-container" *ngIf="searchEnabled" fxHide.xs fxFlex="50">
+>>>>>>> 81ba187c (Updates)
         <mat-form-field appearance="fill">
           <input type="text" placeholder="Search for teams, players, and more" matInput [formControl]="searchControl" [matAutocomplete]="auto">
           <mat-autocomplete #auto="matAutocomplete">
@@ -54,6 +69,7 @@
         </mat-autocomplete>
       </mat-form-field>
     </div>
+<<<<<<< HEAD
   }
   <mat-sidenav-container class="app-sidenav-container" [style.marginTop.px]="mobileQuery.matches ? 56 : 0">
     <mat-sidenav #appSideNav [mode]="mobileQuery.matches ? 'over' : 'side'" [fixedInViewport]="mobileQuery.matches" fixedTopGap="56">
@@ -90,3 +106,25 @@
     </mat-sidenav-content>
   </mat-sidenav-container>
 </div>
+=======
+    <mat-sidenav-container class="app-sidenav-container" [style.marginTop.px]="isMobile() ? 56 : 0" autosize>
+      <mat-sidenav #appSideNav [mode]="isMobile() ? 'over' : 'side'" [fixedInViewport]="isMobile()" fixedTopGap="56">
+        <mat-nav-list>
+
+          <h3 matSubheader>Menu</h3>
+
+          @for (item of navItems; track item) {
+            <a mat-list-item [routerLink]="item.link">
+              <mat-icon matListItemIcon>{{item.icon}}</mat-icon>
+              <h4 matListItemTitle>{{item.label}}</h4>
+            </a>
+          }
+          
+        </mat-nav-list>
+      </mat-sidenav>
+      <mat-sidenav-content>
+        <router-outlet></router-outlet>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+  </div>
+>>>>>>> 81ba187c (Updates)

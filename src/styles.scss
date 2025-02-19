@@ -4,6 +4,7 @@
 @use '@angular/material' as mat;
 @use './app/components/home/home.component-theme' as home;
 
+<<<<<<< HEAD
 @include mat.elevation-classes();
 @include mat.app-background();
 
@@ -34,9 +35,17 @@ $light-theme: mat.m2-define-light-theme((
  @include mat.elevation-classes();
  @include mat.app-background();
  @include mat.all-component-colors($light-theme);
+=======
+html {
+  color-scheme: light dark;
+  @include mat.theme((
+    color: mat.$magenta-palette,
+    typography: Roboto,
+    density: 0
+  ));
+>>>>>>> 81ba187c (Updates)
 }
 
-@include home.theme($dark-theme);
-
-html, body { height: 100%;}
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html,body {
+  height: 100%;
+}

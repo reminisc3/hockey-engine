@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http'
-import { Observable, Subject, combineLatest, of, combineLatestAll, ObservableInput } from 'rxjs';
+import { Observable, Subject, combineLatest, of, combineLatestAll, from } from 'rxjs';
 import { concatAll, map, take } from 'rxjs/operators';
 import { liveQuery } from 'dexie';
 import "dexie-export-import";
@@ -81,7 +81,7 @@ export class DatabaseService {
       });
 
       //GET MORE ADVANCED DATA FOR EACH PLAYER
-      const players$ = of(...playerHttpReqs).pipe(concatAll()).pipe(map(playerResponse => {
+      const players$ = from(playerHttpReqs).pipe(concatAll(), map((playerResponse: dataModel.Player) => {
 
         const playerId = playerResponse.playerId || playerResponse.id;
 
@@ -105,12 +105,18 @@ export class DatabaseService {
           this.db.seasonStats.bulkPut(playerResponse.seasonTotals);
         }
 
-        return playerResponse;
+        return of(playerResponse);
         
       }));
 
+<<<<<<< HEAD
       players$.subscribe(() => {
+=======
+      players$.pipe(combineLatestAll()).subscribe(result => {
+
+>>>>>>> 81ba187c (Updates)
         console.warn('Processing complete');
+        console.debug(result);
 
         this.db.players.bulkPut(players).then(result => {
           dbSubject.next(players); 

@@ -1,13 +1,14 @@
+<<<<<<< HEAD
 import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+=======
+import { Component, ChangeDetectorRef, signal, inject } from '@angular/core';
+>>>>>>> 81ba187c (Updates)
 import { UntypedFormControl } from '@angular/forms';
 import { MediaMatcher } from '@angular/cdk/layout';
-import { Observable, Subject, take } from 'rxjs';
+import { Subject } from 'rxjs';
 import { DatabaseService } from './services/database.service';
 import { SearchService, SearchResult } from './services/search.service';
-import { environment } from 'src/environments/environment';
 import { NhlApiService } from './services/nhl-api.service';
-import { Team } from './models/team';
-import { Player } from './models/player';
 import { LoadingService } from './services/loading.service';
 
 @Component({
@@ -24,23 +25,61 @@ export class AppComponent {
 
   title = 'HockeyEngine';
   mobileQuery: MediaQueryList;
-  private _mobileQueryListener: () => void;
   searchControl = new UntypedFormControl();
   searchEnabled: boolean = false;
   searchResults$ = new Subject<SearchResult[]>();
+
+  protected readonly isMobile = signal(true);
+  private readonly _mobileQuery: MediaQueryList;
+  private readonly _mobileQueryListener: () => void;
+
+  protected readonly navItems = [
+    {
+      icon: 'home',
+      label: 'Home',
+      link: '/'
+    },
+    {
+      icon: 'emoji_events',
+      label: 'Franchise Mode',
+      link: '/franchise'
+    },
+    {
+      icon: 'groups',
+      label: 'Teams',
+      link: '/teams'
+    },
+    {
+      icon: 'person',
+      label: 'Players',
+      link: '/players'
+    },
+    {
+      icon: 'sports_esports',
+      label: 'Sim Game',
+      link: '/game'
+    },
+    {
+      icon: 'settings',
+      label: 'Settings',
+      link: '/settings'
+    }
+  ];
 
   constructor(
     private db: DatabaseService,
     private nhlApi: NhlApiService,
     private searchService: SearchService,
     public loadingService: LoadingService,
-    changeDetectorRef: ChangeDetectorRef,
-    media: MediaMatcher
+    changeDetectorRef: ChangeDetectorRef
   ) {
 
-    this.mobileQuery = media.matchMedia('(max-width: 600px)');
-    this._mobileQueryListener = () => changeDetectorRef.detectChanges();
-    this.mobileQuery.addListener(this._mobileQueryListener);
+    const media = inject(MediaMatcher);
+
+    this._mobileQuery = media.matchMedia('(max-width: 600px)');
+    this.isMobile.set(this._mobileQuery.matches);
+    this._mobileQueryListener = () => this.isMobile.set(this._mobileQuery.matches);
+    this._mobileQuery.addEventListener('change', this._mobileQueryListener);
 
   }
 
@@ -56,7 +95,7 @@ export class AppComponent {
   }
 
   ngOnDestroy(): void {
-    this.mobileQuery.removeListener(this._mobileQueryListener);
+    this._mobileQuery.removeEventListener('change', this._mobileQueryListener);
   }
 
   toggleSearch() {

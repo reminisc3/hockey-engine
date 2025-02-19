@@ -44,6 +44,9 @@ import { SettingsComponent } from './components/settings/settings.component';
 import { proxyInterceptor } from './interceptors/proxy.interceptor';
 import { LoadingService } from './services/loading.service';
 import { httpInterceptor } from './interceptors/http.interceptor';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { DataTableComponent } from './components/data-table/data-table.component';
 
 @NgModule({
   declarations: [
@@ -56,7 +59,8 @@ import { httpInterceptor } from './interceptors/http.interceptor';
     FranchiseComponent,
     GameComponent,
     FranchiseListComponent,
-    SettingsComponent
+    SettingsComponent,
+    DataTableComponent
   ],
   imports: [
     BrowserModule,
@@ -87,7 +91,9 @@ import { httpInterceptor } from './interceptors/http.interceptor';
       // Register the ServiceWorker as soon as the app is stable
       // or after 30 seconds (whichever comes first).
       registrationStrategy: 'registerWhenStable:30000'
-    })
+    }),
+    MatPaginatorModule,
+    MatSortModule
   ],
   providers: [
     DatabaseService,
