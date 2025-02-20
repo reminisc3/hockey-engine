@@ -8,8 +8,8 @@ describe('TeamListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TeamListComponent ]
-    })
+    imports: [TeamListComponent]
+})
     .compileComponents();
   }));
 

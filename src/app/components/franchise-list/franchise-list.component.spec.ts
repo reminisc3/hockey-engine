@@ -8,8 +8,8 @@ describe('FranchiseListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FranchiseListComponent ]
-    })
+    imports: [FranchiseListComponent]
+})
     .compileComponents();
   });
 

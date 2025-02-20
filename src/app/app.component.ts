@@ -1,37 +1,56 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 =======
 import { Component, ChangeDetectorRef, signal, inject } from '@angular/core';
 >>>>>>> 81ba187c (Updates)
 import { UntypedFormControl } from '@angular/forms';
+=======
+import { Component, signal, inject } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+>>>>>>> 494e28c7 (Updates)
 import { MediaMatcher } from '@angular/cdk/layout';
-import { Subject } from 'rxjs';
 import { DatabaseService } from './services/database.service';
-import { SearchService, SearchResult } from './services/search.service';
-import { NhlApiService } from './services/nhl-api.service';
 import { LoadingService } from './services/loading.service';
+import { FlexModule } from 'ngx-flexible-layout/flex';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { NgIf, NgFor, AsyncPipe } from '@angular/common';
+import { ExtendedModule } from 'ngx-flexible-layout/extended';
+import { MatFormField } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatAutocompleteTrigger, MatAutocomplete } from '@angular/material/autocomplete';
+import { MatOption } from '@angular/material/core';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
+import { MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle } from '@angular/material/list';
+import { GlobalSearchComponent } from './components/global-search/global-search.component';
 
 @Component({
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
 <<<<<<< HEAD
+<<<<<<< HEAD
     changeDetection: ChangeDetectionStrategy.Eager,
 =======
 >>>>>>> 356a680d (Update packages)
     standalone: false
+=======
+    imports: [FlexModule, MatToolbar, MatIconButton, MatIcon, RouterLink, NgIf, ExtendedModule, MatFormField, MatInput, FormsModule, MatAutocompleteTrigger, ReactiveFormsModule, MatAutocomplete, NgFor, MatOption, MatMenuTrigger, MatMenu, MatMenuItem, MatProgressBar, MatSidenavContainer, MatSidenav, MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatSidenavContent, RouterOutlet, AsyncPipe, GlobalSearchComponent]
+>>>>>>> 494e28c7 (Updates)
 })
 export class AppComponent {
 
   title = 'HockeyEngine';
-  mobileQuery: MediaQueryList;
-  searchControl = new UntypedFormControl();
-  searchEnabled: boolean = false;
-  searchResults$ = new Subject<SearchResult[]>();
 
   protected readonly isMobile = signal(true);
   private readonly _mobileQuery: MediaQueryList;
   private readonly _mobileQueryListener: () => void;
+  searchEnabled: boolean = false;
 
   protected readonly navItems = [
     {
@@ -68,10 +87,7 @@ export class AppComponent {
 
   constructor(
     private db: DatabaseService,
-    private nhlApi: NhlApiService,
-    private searchService: SearchService,
-    public loadingService: LoadingService,
-    changeDetectorRef: ChangeDetectorRef
+    public loadingService: LoadingService
   ) {
 
     const media = inject(MediaMatcher);
@@ -84,13 +100,6 @@ export class AppComponent {
   }
 
   ngOnInit() {
-
-    //So we do not have to expose SearchService to public
-    this.searchResults$ = this.searchService.searchResults$;
-
-    this.searchControl.valueChanges.subscribe(query => {
-      this.searchService.search(query);
-    });
 
   }
 

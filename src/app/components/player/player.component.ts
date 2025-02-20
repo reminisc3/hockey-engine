@@ -6,12 +6,16 @@ import { DatabaseService } from '../../services/database.service';
 @Component({
     selector: 'app-player',
     templateUrl: './player.component.html',
+<<<<<<< HEAD
     styleUrls: ['./player.component.scss'],
 <<<<<<< HEAD
     changeDetection: ChangeDetectionStrategy.Eager,
 =======
 >>>>>>> 356a680d (Update packages)
     standalone: false
+=======
+    styleUrls: ['./player.component.scss']
+>>>>>>> 494e28c7 (Updates)
 })
 export class PlayerComponent implements OnInit {
 

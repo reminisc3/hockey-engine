@@ -1,26 +1,17 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { HomeComponent } from './components/home/home.component';
-import { TeamListComponent } from './components/team-list/team-list.component';
-import { TeamComponent } from './components/team/team.component';
-import { FranchiseComponent } from './components/franchise/franchise.component';
-import { FranchiseListComponent } from './components/franchise-list/franchise-list.component';
-import { PlayerComponent } from './components/player/player.component';
-import { PlayerListComponent } from './components/player-list/player-list.component';
-import { GameComponent } from './components/game/game.component';
-import { SettingsComponent } from './components/settings/settings.component';
 
 const routes: Routes = [
-  { path: '', component: HomeComponent },
-  { path: 'home', component: HomeComponent },
-  { path: 'teams', component: TeamListComponent },
-  { path: 'team/:id', component: TeamComponent },
-  { path: 'player/:id', component: PlayerComponent },
-  { path: 'players', component: PlayerListComponent },
-  { path: 'franchise', component: FranchiseListComponent },
-  { path: 'franchise/:id', component: FranchiseComponent },
-  { path: 'game', component: GameComponent },
-  { path: 'settings', component: SettingsComponent }
+  { path: '', loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+  { path: 'home', loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+  { path: 'teams', loadComponent: () => import('./components/team-list/team-list.component').then(m => m.TeamListComponent) },
+  { path: 'team/:id', loadComponent: () => import('./components/team/team.component').then(m => m.TeamComponent) },
+  { path: 'player/:id', loadComponent: () => import('./components/player/player.component').then(m => m.PlayerComponent) },
+  { path: 'players', loadComponent: () => import('./components/player-list/player-list.component').then(m => m.PlayerListComponent) },
+  { path: 'franchise', loadComponent: () => import('./components/franchise-list/franchise-list.component').then(m => m.FranchiseListComponent) },
+  { path: 'franchise/:id', loadComponent: () => import('./components/franchise/franchise.component').then(m => m.FranchiseComponent) },
+  { path: 'game', loadComponent: () => import('./components/game/game.component').then(m => m.GameComponent) },
+  { path: 'settings', loadComponent: () => import('./components/settings/settings.component').then(m => m.SettingsComponent) }
 ];
 
 @NgModule({

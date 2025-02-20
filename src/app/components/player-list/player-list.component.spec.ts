@@ -8,8 +8,8 @@ describe('PlayerListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ PlayerListComponent ]
-    })
+    imports: [PlayerListComponent]
+})
     .compileComponents();
   }));
 

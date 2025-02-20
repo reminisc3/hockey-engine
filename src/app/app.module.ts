@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { BrowserModule } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -116,3 +117,5 @@ export class AppModule {
   constructor() { }
 
 }
+=======
+>>>>>>> 494e28c7 (Updates)

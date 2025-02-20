@@ -25,6 +25,7 @@
         <span class="app-title">{{title}}</span>
       </div>
       <div class="header-search-container" *ngIf="searchEnabled" fxHide.xs fxFlex="50">
+<<<<<<< HEAD
 >>>>>>> 81ba187c (Updates)
         <mat-form-field appearance="fill">
           <input type="text" placeholder="Search for teams, players, and more" matInput [formControl]="searchControl" [matAutocomplete]="auto">
@@ -36,6 +37,9 @@
             }
           </mat-autocomplete>
         </mat-form-field>
+=======
+        <app-global-search></app-global-search>
+>>>>>>> 494e28c7 (Updates)
       </div>
     }
     <div>
