@@ -1,3 +1,11 @@
+export class CoachAttributes {
+	offense: number;
+	defense: number;
+	system: number;
+	motivation: number;
+	teaching: number;
+}
+
 export class Coach {
 	firstName: string;
 	lastName: string;
@@ -7,11 +15,5 @@ export class Coach {
 	totalCups: number;
 	morale: number;
 	potential: number;
-	attributes: {
-		offense: number;
-		defense: number;
-		system: number;
-		motivation: number;
-		teaching: number;
-	}
+	attributes: CoachAttributes;
 }

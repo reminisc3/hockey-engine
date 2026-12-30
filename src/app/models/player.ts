@@ -2,7 +2,13 @@ import { Position } from './position';
 import { PlayerAttributes } from './player-attributes';
 import { DraftDetails } from './draft-details';
 import { SeasonStats } from './season-stats';
+<<<<<<< HEAD
 import { GameStats } from './game-stats';
+=======
+import { PlayerStats } from './player-stats';
+import { Attributes } from './attributes';
+import { GoalieAttributes } from './goalie-attributes';
+>>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
 
 export class Player {
   id: number;
@@ -43,13 +49,17 @@ export class Player {
   morale?: number;
   star?: boolean;
   superstar?: boolean;
-  attributes?: PlayerAttributes;
+  attributes?: Attributes;
   seasonTotals: SeasonStats[];
   draftDetails?: DraftDetails;
+<<<<<<< HEAD
   gameStats?: GameStats;
+=======
+  gameStats?: PlayerStats;
+>>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
 
   constructor() {
-
+    this.attributes = this.attributes || (this.positionCode != 'G' ? new PlayerAttributes() : new GoalieAttributes());
   }
   
 }

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject, of, from } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { DatabaseService } from './database.service'
 
 export interface SearchResult {
   title: string;
+  data: any;
 }
 
 @Injectable({
@@ -28,18 +28,28 @@ export class SearchService {
 
     this.searchResults = [];
 
-    //TOO: Search DB here
     let db = this.dbService.getDatabase();
 
     Promise.all([
+
       db.teams.filter(team => {
-        return (team.name.toLowerCase().indexOf(query) >= 0);
+        return (team.fullName?.toLowerCase().indexOf(query) >= 0);
       }).toArray(),
+
       db.players.filter(player => {
-        return (player.fullName.toLowerCase().indexOf(query) >= 0);
+        const playerName = player.firstName + ' ' + player.lastName;
+        return (playerName.toLowerCase().indexOf(query) >= 0);
       }).toArray()],
+
     ).then(result => {
-      console.warn(result);
+
+      this.searchResults$.next(result.flat().map((x: any) => {
+        return {
+          title: x.fullName || (x.firstName + ' ' + x.lastName),
+          data: x
+        };
+      }));
+
     });
 
   }

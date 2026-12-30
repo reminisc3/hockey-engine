@@ -4,7 +4,7 @@
 	<ng-container matColumnDef="fullName">
 		<mat-header-cell *matHeaderCellDef> Team Name </mat-header-cell>
 		<mat-cell *matCellDef="let element">
-			<a [routerLink]="['/team', element.franchiseId]">{{element.fullName}}</a>
+			<a [routerLink]="['/team', element.id]">{{element.fullName}}</a>
 		</mat-cell>
 	</ng-container>
 

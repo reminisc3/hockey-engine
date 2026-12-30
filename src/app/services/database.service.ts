@@ -8,6 +8,8 @@ import { NhlApiService } from './nhl-api.service';
 import { HockeyEngineDB } from '../../db/db';
 import * as dataModel from '../models/models';
 import { environment } from 'src/environments/environment';
+import { PlayerAttributes } from '../models/player-attributes';
+import { GoalieAttributes } from '../models/goalie-attributes';
 
 @Injectable({
   providedIn: 'root'
@@ -66,6 +68,14 @@ export class DatabaseService {
       players.forEach((player,index) => {
 
         player.teamId = id;
+        player.attributes = player.positionCode != 'G' ? new PlayerAttributes() : new GoalieAttributes();
+
+        //PRESERVE PLAYER ATTRIBUTES IF THEY ALREADY EXIST IN THE DB
+        this.db.players.where({id: player.id}).first().then(existingPlayer => {
+          if(existingPlayer) {
+            player.attributes = existingPlayer.attributes || new PlayerAttributes();
+          }
+        });
 
         //MASSAGE PLAYER ATTRIBUTES AND ELIMINATE NESTED OBJECTS
         Object.keys(player).forEach(fieldName => {
@@ -75,6 +85,16 @@ export class DatabaseService {
           }
           players[index][fieldName] = field;
         });
+
+        //Set some dynamic properties for players
+        player.fullName = player.firstName + ' ' + player.lastName;
+
+        const positionCodeMap = {
+          L: 'LW',
+          R: 'RW'
+        };
+
+        player.positionCode = positionCodeMap[player.positionCode] || player.positionCode;
 
         playerHttpReqs.push(this.nhlService.getPlayer(player.id));
 
@@ -139,10 +159,8 @@ export class DatabaseService {
       const currentTeams = teams.filter(x => environment.currentTeams.findIndex(y => y.id == x.id) >= 0);
       currentTeams.sort((a,b) => a.fullName.localeCompare(b.fullName));
 
-      console.warn(currentTeams);
-
       let teams$: Array<Observable<dataModel.Player[]>> = [];
-      currentTeams.slice(0,1).forEach(team => {
+      currentTeams.filter(x => x.triCode == 'PHI').forEach(team => {
 
         if(!team.triCode) {
           console.warn('Failed to import roster: triCode is missing')
@@ -166,7 +184,7 @@ export class DatabaseService {
   }
 
   getTeams(): Promise<dataModel.Team[]> {
-    return this.db.teams.orderBy('fullName').toArray();
+    return this.db.teams.orderBy('fullName').filter(x => environment.currentTeams.findIndex(y => y.id == x.id) >= 0).toArray();
   }
 
   getTeam(teamId: number|string): Promise<dataModel.Team> {
@@ -174,7 +192,28 @@ export class DatabaseService {
   }
 
   getRoster(teamId: number|string): Promise<dataModel.Player[]> {
+
+    //RETRIEVE TEAM TRICODE IF NUMERIC ID PROVIDED
+    if(!isNaN(+teamId)) {
+      return this.db.teams.where({id: +teamId}).first().then(team => {
+        console.debug(team);
+        return this.getRoster(team.triCode);
+      });
+    }
+
     return this.db.players.where({teamId: teamId}).sortBy('lastName');
+  }
+
+  getPlayer(playerId: number|string): Promise<dataModel.Player> {
+    return this.db.players.where({id: playerId}).first();
+  }
+
+  getPlayers(): Promise<dataModel.Player[]> {
+    return this.db.players.toArray();
+  }
+
+  updatePlayer(player: dataModel.Player): Promise<any> {
+    return this.db.players.put(player);
   }
 
 }

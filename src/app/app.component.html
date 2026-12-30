@@ -24,6 +24,7 @@
         </button>
         <span class="app-title">{{title}}</span>
       </div>
+<<<<<<< HEAD
       <div class="header-search-container" *ngIf="searchEnabled" fxHide.xs fxFlex="50">
 <<<<<<< HEAD
 >>>>>>> 81ba187c (Updates)
@@ -38,6 +39,9 @@
           </mat-autocomplete>
         </mat-form-field>
 =======
+=======
+      <div class="header-search-container" *ngIf="searchEnabled && !isMobile()" fxFlex="50">
+>>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
         <app-global-search></app-global-search>
 >>>>>>> 494e28c7 (Updates)
       </div>
@@ -54,6 +58,7 @@
           <mat-icon>download</mat-icon>
           <span>Export Database</span>
         </button>
+<<<<<<< HEAD
       </mat-menu>
     </div>
   </mat-toolbar>
@@ -72,6 +77,22 @@
           }
         </mat-autocomplete>
       </mat-form-field>
+=======
+        <button mat-icon-button aria-label="Quick Menu" [matMenuTriggerFor]="appQuickMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #appQuickMenu="matMenu">
+          <button (click)="exportDatabase()" mat-menu-item>
+            <mat-icon>download</mat-icon>
+            <span>Export Database</span>
+          </button>
+        </mat-menu>
+      </div>
+    </mat-toolbar>
+    <mat-progress-bar mode="indeterminate" *ngIf="loadingService.loading$ | async"></mat-progress-bar>
+    <div class="header-search-container" *ngIf="searchEnabled && isMobile()">
+      <app-global-search fxFlex></app-global-search>
+>>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
     </div>
 <<<<<<< HEAD
   }

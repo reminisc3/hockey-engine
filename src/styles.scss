@@ -5,6 +5,7 @@
 @use './app/components/home/home.component-theme' as home;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 @include mat.elevation-classes();
 @include mat.app-background();
 
@@ -36,6 +37,10 @@ $light-theme: mat.m2-define-light-theme((
  @include mat.app-background();
  @include mat.all-component-colors($light-theme);
 =======
+=======
+@include mat.elevation-classes();
+
+>>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
 html {
   color-scheme: light dark;
   @include mat.theme((

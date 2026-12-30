@@ -1,0 +1,11 @@
+@use '@angular/material' as mat;
+
+.player-spotlight-card {
+    max-width: 600px;
+    @include mat.elevation(4);
+}
+
+.spotlight-header-image {
+    background-image: url('/assets/images/michkov-01.jpg');
+    background-size: cover;
+}
