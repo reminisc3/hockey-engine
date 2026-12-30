@@ -1,5 +1,5 @@
 import { AsyncPipe, CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatOption } from '@angular/material/autocomplete';
 import { MatIconButton } from '@angular/material/button';
@@ -14,6 +14,7 @@ import { SearchResult, SearchService } from 'src/app/services/search.service';
   selector: 'app-global-search',
   imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconButton, MatSuffix, MatIcon, MatFormField, MatInput, MatAutocomplete, MatOption, AsyncPipe, MatAutocompleteTrigger],
   templateUrl: './global-search.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './global-search.component.scss'
 })
 export class GlobalSearchComponent {

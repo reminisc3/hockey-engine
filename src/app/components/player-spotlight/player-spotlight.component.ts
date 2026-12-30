@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 
@@ -9,6 +9,7 @@ import { MatCardModule } from '@angular/material/card';
     MatButtonModule
   ],
   templateUrl: './player-spotlight.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './player-spotlight.component.scss'
 })
 export class PlayerSpotlightComponent {

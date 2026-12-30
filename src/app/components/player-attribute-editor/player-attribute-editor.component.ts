@@ -1,5 +1,5 @@
 
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,6 +16,7 @@ import { GoalieAttributeDictionary, GoalieAttributes } from 'src/app/models/goal
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, FlexLayoutModule, MatButtonModule],
   templateUrl: './player-attribute-editor.component.html',
   styleUrl: './player-attribute-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true
 })
 export class PlayerAttributeEditorComponent {
