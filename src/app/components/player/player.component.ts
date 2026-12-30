@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Player } from '../../models/player';
 import { DatabaseService } from '../../services/database.service';
 import { PlayerAttributeEditorComponent } from '../player-attribute-editor/player-attribute-editor.component';
-import { CommonModule } from '@angular/common';
+
 import { MatTabsModule } from '@angular/material/tabs';
 import { NgOptimizedImage } from '@angular/common'
 import { FlexLayoutModule } from 'ngx-flexible-layout';

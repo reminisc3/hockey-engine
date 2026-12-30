@@ -17,9 +17,11 @@
             </mat-card-title>
           </mat-card-header>
           <mat-card-content class="dashboard-card-content">
-            <div *ngIf="card.component">
-              <ng-container *ngComponentOutlet="card.component"></ng-container>
-            </div>
+            @if (card.component) {
+              <div>
+                <ng-container *ngComponentOutlet="card.component"></ng-container>
+              </div>
+            }
           </mat-card-content>
         </mat-card>
       </mat-grid-tile>

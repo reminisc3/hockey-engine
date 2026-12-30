@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject, Input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,7 +13,7 @@ import { GoalieAttributeDictionary, GoalieAttributes } from 'src/app/models/goal
 
 @Component({
   selector: 'player-attribute-editor',
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, FlexLayoutModule, MatButtonModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, FlexLayoutModule, MatButtonModule],
   templateUrl: './player-attribute-editor.component.html',
   styleUrl: './player-attribute-editor.component.scss',
   standalone: true

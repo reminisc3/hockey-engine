@@ -1,16 +1,18 @@
 <div>
-    <mat-form-field appearance="fill" subscriptSizing="dynamic">
-        <input type="text" placeholder="Search for teams, players, and more" matInput [formControl]="searchControl"
-            [matAutocomplete]="auto">
-        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSearchResultSelected($event)" [displayWith]="displayFn">
-            <mat-option *ngFor="let result of searchResults$ | async" [value]="result">
-                {{result.title}}
-            </mat-option>
-        </mat-autocomplete>
-        @if (searchControl.value) {
-            <button matSuffix mat-icon-button aria-label="Clear" (click)="searchControl.reset()">
-              <mat-icon>close</mat-icon>
-            </button>
-          }
-    </mat-form-field>
+  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+    <input type="text" placeholder="Search for teams, players, and more" matInput [formControl]="searchControl"
+      [matAutocomplete]="auto">
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSearchResultSelected($event)" [displayWith]="displayFn">
+      @for (result of searchResults$ | async; track result) {
+        <mat-option [value]="result">
+          {{result.title}}
+        </mat-option>
+      }
+    </mat-autocomplete>
+    @if (searchControl.value) {
+      <button matSuffix mat-icon-button aria-label="Clear" (click)="searchControl.reset()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
 </div>

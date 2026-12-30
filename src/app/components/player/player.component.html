@@ -1,39 +1,32 @@
-<div *ngIf="player">
-
+@if (player) {
+  <div>
     <!-- PLAYER OVERVIEW -->
     <div class="player-banner"
-        [style.background-image]="'url(https://assets.nhle.com/mugs/actionshots/1296x729/' + player.id + '.jpg)'">
-
+      [style.background-image]="'url(https://assets.nhle.com/mugs/actionshots/1296x729/' + player.id + '.jpg)'">
     </div>
-
     <div [style.margin-top.px]="8"></div>
-
     <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="16px">
-
-        <!-- MUGSHOT -->
-        <div class="mugshot-wrapper">
-            <img class="mugshot-image mat-elevation-z4" [ngSrc]="player.headshot" width="120" height="120">
-        </div>
-
-        <!-- PLAYER DETAILS -->
-        <mat-list role="list">
-            <mat-list-item role="listitem">{{player.firstName}} {{player.lastName}}</mat-list-item>
-            <mat-list-item role="listitem">{{player.positionCode}}</mat-list-item>
-            <mat-list-item role="listitem">{{getHeightDisplay()}} {{player.weightInPounds}} lbs</mat-list-item>
-            <mat-list-item role="listitem">{{player.birthCountry}}</mat-list-item>
-        </mat-list>
-
+      <!-- MUGSHOT -->
+      <div class="mugshot-wrapper">
+        <img class="mugshot-image mat-elevation-z4" [ngSrc]="player.headshot" width="120" height="120">
+      </div>
+      <!-- PLAYER DETAILS -->
+      <mat-list role="list">
+        <mat-list-item role="listitem">{{player.firstName}} {{player.lastName}}</mat-list-item>
+        <mat-list-item role="listitem">{{player.positionCode}}</mat-list-item>
+        <mat-list-item role="listitem">{{getHeightDisplay()}} {{player.weightInPounds}} lbs</mat-list-item>
+        <mat-list-item role="listitem">{{player.birthCountry}}</mat-list-item>
+      </mat-list>
     </div>
-
     <!-- PLAYER TABS -->
     <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="center">
-        <mat-tab label="Details"></mat-tab>
-        <mat-tab label="Attributes">
-            <div [style.margin-top.px]="24"></div>
-            <player-attribute-editor [player]="player"></player-attribute-editor>
-        </mat-tab>
-        <mat-tab label="Stats">
-
-        </mat-tab>
+      <mat-tab label="Details"></mat-tab>
+      <mat-tab label="Attributes">
+        <div [style.margin-top.px]="24"></div>
+        <player-attribute-editor [player]="player"></player-attribute-editor>
+      </mat-tab>
+      <mat-tab label="Stats">
+      </mat-tab>
     </mat-tab-group>
-</div>
+  </div>
+}

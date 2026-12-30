@@ -1,14 +1,16 @@
-<form [formGroup]="attributeFormGroup" (ngSubmit)="saveAttributes()" *ngIf="attributeFormGroup">
+@if (attributeFormGroup) {
+  <form [formGroup]="attributeFormGroup" (ngSubmit)="saveAttributes()">
     <button mat-flat-button (click)="saveAttributes()">Save</button>
     <div [style.margin-top.px]="24"></div>
     <div fxLayout="row wrap" fxLayoutWrap fxLayoutGap="20px">
-        @for(attribute of attributes; track attribute.key) {
-            <div>
-                <mat-form-field appearance="outline">
-                    <mat-label>{{attribute.label}}</mat-label>
-                    <input matInput type="number" [min]="0" [max]="99" [formControlName]="attribute.key" />
-                </mat-form-field>
-            </div>
-        }
+      @for(attribute of attributes; track attribute.key) {
+        <div>
+          <mat-form-field appearance="outline">
+            <mat-label>{{attribute.label}}</mat-label>
+            <input matInput type="number" [min]="0" [max]="99" [formControlName]="attribute.key" />
+          </mat-form-field>
+        </div>
+      }
     </div>
-</form>
+  </form>
+}

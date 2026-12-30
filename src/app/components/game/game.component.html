@@ -6,17 +6,19 @@
       <mat-form-field appearance="fill">
         <mat-label>Home Team</mat-label>
         <mat-select [(ngModel)]="homeTeam" name="homeTeam">
-<<<<<<< HEAD
+          <<<<<<< HEAD
           @for (team of teams; track team) {
             <mat-option [value]="team">
               {{team.name}}
             </mat-option>
           }
-=======
-          <mat-option *ngFor="let team of teams" [value]="team">
-            {{team.fullName}}
-          </mat-option>
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
+          =======
+          @for (team of teams; track team) {
+            <mat-option [value]="team">
+              {{team.fullName}}
+            </mat-option>
+          }
+          >>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
         </mat-select>
       </mat-form-field>
     </form>
@@ -27,17 +29,19 @@
       <mat-form-field appearance="fill">
         <mat-label>Away Team</mat-label>
         <mat-select [(ngModel)]="awayTeam" name="awayTeam">
-<<<<<<< HEAD
+          <<<<<<< HEAD
           @for (team of teams; track team) {
             <mat-option [value]="team">
               {{team.name}}
             </mat-option>
           }
-=======
-          <mat-option *ngFor="let team of teams" [value]="team">
-            {{team.fullName}}
-          </mat-option>
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
+          =======
+          @for (team of teams; track team) {
+            <mat-option [value]="team">
+              {{team.fullName}}
+            </mat-option>
+          }
+          >>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
         </mat-select>
       </mat-form-field>
     </form>
