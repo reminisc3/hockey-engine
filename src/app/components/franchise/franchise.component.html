@@ -2,64 +2,211 @@
   @if (franchise; as f) {
     <div class="header-row">
       <div>
-        <h1 class="mat-headline-5">{{ f.name }}</h1>
-        <p class="subtitle">{{ f.teamName }} ({{ f.teamTriCode }}) &bull; {{ f.difficulty | titlecase }} &bull; Season {{ f.season }}</p>
+        <div class="title-line">
+          <h1 class="mat-headline-5">{{ f.name }}</h1>
+          <span class="phase-badge" [class]="f.phase || 'regular'">{{ phaseLabel }}</span>
+        </div>
+        <p class="subtitle">
+          {{ f.teamName }} ({{ f.teamTriCode }}) &bull;
+          Season {{ franchiseService.formatSeasonLabel(f.season) }} (Yr {{ f.seasonNumber || 1 }}) &bull;
+          {{ f.difficulty | titlecase }}
+        </p>
       </div>
+
       <div class="header-actions">
-        <button mat-flat-button color="primary" (click)="simNextGame()" [disabled]="simming">
-          <mat-icon>play_arrow</mat-icon>
-          {{ simming ? 'Simulating...' : 'Sim Next Game' }}
-        </button>
-        <a mat-stroked-button routerLink="/game">Choose Opponent</a>
+        @if (f.phase === 'preseason' || f.phase === 'regular') {
+          <button mat-flat-button color="primary" (click)="simNextGame()" [disabled]="busy || !nextScheduledGame">
+            <mat-icon>play_arrow</mat-icon>
+            {{ busy ? 'Simulating...' : 'Sim Next Game' }}
+          </button>
+          <button mat-stroked-button (click)="simBatch(5)" [disabled]="busy || !nextScheduledGame">
+            Sim 5
+          </button>
+          <button mat-stroked-button (click)="simPhase()" [disabled]="busy">
+            Sim {{ f.phase === 'preseason' ? 'Preseason' : 'Season' }}
+          </button>
+        } @else if (f.phase === 'playoffs' && f.playoffs?.championTriCode) {
+          <button mat-flat-button color="primary" (click)="onStartOffseason()" [disabled]="busy">
+            <mat-icon>celebration</mat-icon>
+            Enter Offseason
+          </button>
+        } @else if (f.phase === 'offseason') {
+          <button mat-flat-button color="primary" (click)="onStartNewSeason()" [disabled]="busy">
+            <mat-icon>play_arrow</mat-icon>
+            Start Next Season
+          </button>
+        }
+        <a mat-stroked-button routerLink="/game">Exhibition</a>
       </div>
     </div>
+
+    @if (toastMessage) {
+      <div class="toast-bar">
+        <span>{{ toastMessage }}</span>
+        <button mat-icon-button (click)="toastMessage = ''" aria-label="Dismiss">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    }
 
     <div class="kpi-row">
       <mat-card class="kpi">
         <span class="kpi-val">{{ f.record.wins }}-{{ f.record.losses }}-{{ f.record.otLosses }}</span>
-        <span class="kpi-label">Record</span>
+        <span class="kpi-label">Regular Record</span>
       </mat-card>
       <mat-card class="kpi">
         <span class="kpi-val">{{ f.record.points }}</span>
         <span class="kpi-label">Points</span>
       </mat-card>
       <mat-card class="kpi">
-        <span class="kpi-val">{{ f.gamesPlayed }}</span>
-        <span class="kpi-label">Games Played</span>
+        <span class="kpi-val">{{ f.gamesPlayed }} / {{ regularTotal }}</span>
+        <span class="kpi-label">Regular Season GP</span>
       </mat-card>
       <mat-card class="kpi">
         <span class="kpi-val">{{ f.record.goalsFor }}:{{ f.record.goalsAgainst }}</span>
         <span class="kpi-label">GF : GA</span>
       </mat-card>
-    </div>
-
-    <div class="detail-grid">
-      <mat-card class="panel">
-        <h3>Roster</h3>
-        <div class="list">
-          @for (p of roster; track p.id) {
-            <a class="row" [routerLink]="['/player', p.id]">
-              <span><strong>{{ p.fullName }}</strong> &middot; {{ p.positionCode }}</span>
-              <span class="ovr">{{ p.attributes?.overall ?? 75 }}</span>
-            </a>
-          }
-        </div>
-      </mat-card>
-
-      <mat-card class="panel">
-        <h3>Franchise Game Log</h3>
-        <div class="list">
-          @for (g of games; track g.id) {
-            <div class="row">
-              <span><strong>{{ g.awayTeam.triCode }}</strong> {{ g.awayTeam.goals }} &ndash; {{ g.homeTeam.goals }} <strong>{{ g.homeTeam.triCode }}</strong></span>
-              <span class="tag">{{ g.wentToShootout ? 'SO' : g.wentToOvertime ? 'OT' : 'FINAL' }}</span>
-            </div>
-          } @empty {
-            <p class="muted">No games played yet. Click "Sim Next Game" to kick off the season!</p>
-          }
-        </div>
+      <mat-card class="kpi">
+        <span class="kpi-val" [class.neg]="capSummary.capSpace < 0">{{ franchiseService.formatMoney(capSummary.capSpace) }}</span>
+        <span class="kpi-label">Cap Space</span>
       </mat-card>
     </div>
+
+    <mat-tab-group [(selectedIndex)]="selectedTab" dynamicHeight class="franchise-tabs">
+      <mat-tab label="Overview">
+        <div class="tab-pad">
+          <div class="detail-grid">
+            <mat-card class="panel">
+              <h3>Season Snapshot</h3>
+              <div class="snapshot-list">
+                <div class="row">
+                  <span>Preseason Record</span>
+                  <strong>{{ f.preseasonRecord?.wins || 0 }}-{{ f.preseasonRecord?.losses || 0 }}-{{ f.preseasonRecord?.otLosses || 0 }} ({{ preseasonPlayed }}/{{ preseasonTotal }})</strong>
+                </div>
+                <div class="row">
+                  <span>Next Matchup</span>
+                  @if (nextScheduledGame; as ng) {
+                    <strong>{{ ng.phase === 'preseason' ? 'PRE' : 'REG' }} #{{ ng.gameNumber }}: {{ ng.awayTriCode }} &#64; {{ ng.homeTriCode }} ({{ ng.date }})</strong>
+                  } @else {
+                    <strong>Schedule Complete</strong>
+                  }
+                </div>
+                <div class="row">
+                  <span>Stanley Cups Won</span>
+                  <strong>{{ (f.stanleyCupHistory || []).length }}</strong>
+                </div>
+                <div class="row">
+                  <span>Trades Completed</span>
+                  <strong>{{ (f.tradeHistory || []).length }}</strong>
+                </div>
+                <div class="row">
+                  <span>Cap Hit</span>
+                  <strong>{{ franchiseService.formatMoney(capSummary.capHit) }} / {{ franchiseService.formatMoney(capSummary.capCeiling) }}</strong>
+                </div>
+              </div>
+              <div class="quick-links">
+                <button mat-stroked-button (click)="selectedTab = 1">Schedule</button>
+                <button mat-stroked-button (click)="selectedTab = 2">Playoffs</button>
+                <button mat-stroked-button (click)="selectedTab = 3">Contracts</button>
+                <button mat-stroked-button (click)="selectedTab = 4">Trades</button>
+                <button mat-stroked-button (click)="selectedTab = 5">Draft &amp; FA</button>
+                <button mat-stroked-button (click)="selectedTab = 6">Stats</button>
+              </div>
+            </mat-card>
+
+            <mat-card class="panel">
+              <h3>Recent Franchise Games</h3>
+              <div class="list">
+                @for (g of games.slice(0, 12); track g.id) {
+                  <div class="row">
+                    <span><strong>{{ g.awayTeam.triCode }}</strong> {{ g.awayTeam.goals }} &ndash; {{ g.homeTeam.goals }} <strong>{{ g.homeTeam.triCode }}</strong></span>
+                    <span class="tag">{{ g.wentToShootout ? 'SO' : g.wentToOvertime ? 'OT' : 'FINAL' }}</span>
+                  </div>
+                } @empty {
+                  <p class="muted">No games played yet. Click "Sim Next Game" to kick off the preseason!</p>
+                }
+              </div>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Schedule">
+        <div class="tab-pad">
+          <app-franchise-schedule
+            [franchise]="f"
+            [simming]="busy"
+            (simGame)="simSpecificGame($event)"
+            (regenerate)="onRegenerateSchedule($event)"
+            (viewModeChange)="onScheduleViewModeChange($event)"
+          ></app-franchise-schedule>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Standings & Playoffs">
+        <div class="tab-pad">
+          <app-franchise-playoffs
+            [franchise]="f"
+            [simming]="busy"
+            (beginPlayoffs)="onBeginPlayoffs()"
+            (simGame)="onSimPlayoffGame($event)"
+            (simSeries)="onSimPlayoffSeries($event)"
+            (simRound)="onSimPlayoffRound()"
+            (startOffseason)="onStartOffseason()"
+          ></app-franchise-playoffs>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Roster & Contracts">
+        <div class="tab-pad">
+          <app-franchise-contracts
+            [franchise]="f"
+            [roster]="roster"
+            [teams]="teams"
+            [cap]="capSummary"
+            (saveContract)="onSaveContract($event)"
+            (releasePlayer)="onReleasePlayer($event)"
+          ></app-franchise-contracts>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Trades">
+        <div class="tab-pad">
+          <app-franchise-trades
+            [franchise]="f"
+            [teams]="teams"
+            [allPlayers]="allPlayers"
+            [statusMessage]="tradeMessage"
+            (executeTrade)="onExecuteTrade($event)"
+            (requestWaive)="onRequestWaive($event)"
+          ></app-franchise-trades>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Offseason (Draft & FA)">
+        <div class="tab-pad">
+          <app-franchise-offseason
+            [franchise]="f"
+            [allPlayers]="allPlayers"
+            [busy]="busy"
+            [faMessage]="faMessage"
+            (generateDraft)="onGenerateDraft($event)"
+            (draftPlayer)="onDraftPlayer($event)"
+            (simToUser)="onSimDraftToUser()"
+            (simRest)="onSimRestOfDraft()"
+            (signFa)="onSignFa($event)"
+            (simAiFa)="onSimAiFa()"
+            (startNewSeason)="onStartNewSeason()"
+          ></app-franchise-offseason>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Stats">
+        <div class="tab-pad">
+          <app-franchise-stats [franchise]="f"></app-franchise-stats>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
   } @else {
     <p>Franchise not found.</p>
   }

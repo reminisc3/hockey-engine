@@ -1,6 +1,25 @@
 export { Coach } from './coach';
 export { Division } from './division';
-export { Franchise, FranchiseRecord } from './franchise';
+export {
+  ContractClause,
+  DraftPickResult,
+  DraftProspect,
+  Franchise,
+  FranchisePlayerStatLine,
+  FranchiseRecord,
+  FranchiseTeamStanding,
+  FranchiseTeamStatLine,
+  PlayerContract,
+  PlayoffBracket,
+  PlayoffSeries,
+  PlayoffSeriesGame,
+  ScheduledGame,
+  ScheduleViewMode,
+  SeasonPhase,
+  StanleyCupWinner,
+  TradeAsset,
+  TradeRecord
+} from './franchise';
 export { Game } from './game';
 export { Player } from './player';
 export { Position } from './position';

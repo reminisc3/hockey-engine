@@ -513,11 +513,11 @@ export class DatabaseService {
   }
 
   // --- Simulated Games CRUD ---
-  async saveGame(game: dataModel.SimulatedGame): Promise<number> {
+  async saveGame(game: dataModel.SimulatedGame, skipFranchiseRecordUpdate = false): Promise<number> {
     const id = await this.db.games.add(game);
 
-    // Update franchise record if this game belongs to a franchise
-    if (game.franchiseId) {
+    // Update franchise record if this game belongs to a franchise (unless managed externally)
+    if (game.franchiseId && !skipFranchiseRecordUpdate) {
       const franchise = await this.db.franchises.get(game.franchiseId);
       if (franchise) {
         const isHome = game.homeTeam.triCode === franchise.teamTriCode;
