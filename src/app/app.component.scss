@@ -18,13 +18,47 @@
 
 mat-toolbar {
   max-width: 100%;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
 
   .app-title {
+    font-weight: 600;
     text-overflow: ellipsis;
   }
 
+  button {
+    color: var(--mat-sys-on-primary);
+  }
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.active-icon {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 0.75rem;
+  vertical-align: middle;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.check-icon {
+  margin-left: auto;
+  font-size: 18px;
+}
+
+.active-nav {
+  background: var(--mat-sys-secondary-container);
 }
 
 mat-sidenav-content {
-  padding: 1em;
+  padding: 1rem;
 }

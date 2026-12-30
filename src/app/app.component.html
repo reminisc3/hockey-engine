@@ -1,30 +1,91 @@
 <div class="app-container" fxLayout="column" fxFlexFill [class.app-mobile]="isMobile()">
-  <mat-toolbar color="primary" class="app-toolbar" fxLayout="row" fxLayoutAlign="start center">
+  <mat-toolbar class="app-toolbar" fxLayout="row" fxLayoutAlign="start center">
     <div fxLayout="row" fxLayoutAlign="start center" fxFlex>
       <button mat-icon-button aria-label="App Menu" (click)="appSideNav.toggle()">
         <mat-icon>menu</mat-icon>
       </button>
       <button mat-icon-button aria-label="Home" routerLink="/">
-        <mat-icon matListItemIcon>sports_hockey</mat-icon>
+        <mat-icon>sports_hockey</mat-icon>
       </button>
-      <span class="app-title">{{title}}</span>
+      <span class="app-title">{{ title }}</span>
     </div>
+
     @if (searchEnabled && !isMobile()) {
-      <div class="header-search-container" fxFlex="50">
+      <div class="header-search-container" fxFlex="40">
         <app-global-search></app-global-search>
       </div>
     }
-    <div>
-      <button mat-icon-button aria-label="Search" (click)="toggleSearch()">
+
+    <div class="toolbar-actions">
+      <button mat-icon-button aria-label="Search" (click)="toggleSearch()" title="Search">
         <mat-icon>search</mat-icon>
       </button>
+
+      <!-- Gemini AI Chatbot Toggle -->
+      <button
+        mat-icon-button
+        aria-label="Open AI Assistant"
+        (click)="toggleChat()"
+        [class.active-icon]="chatOpen()"
+        title="Ask HockeyEngine AI"
+      >
+        <mat-icon>auto_awesome</mat-icon>
+      </button>
+
+      <!-- Material Docs-style Theme Picker -->
+      <button
+        mat-icon-button
+        aria-label="Select a theme"
+        [matMenuTriggerFor]="themeMenu"
+        title="Switch Theme"
+      >
+        <mat-icon>format_color_fill</mat-icon>
+      </button>
+      <mat-menu #themeMenu="matMenu" class="theme-menu">
+        @for (theme of themeService.themes; track theme.id) {
+          <button mat-menu-item (click)="setTheme(theme.id)">
+            <span class="theme-swatch" [style.background]="theme.primaryHex"></span>
+            <span>{{ theme.name }}</span>
+            @if (themeService.activeTheme() === theme.id) {
+              <mat-icon class="check-icon">check</mat-icon>
+            }
+          </button>
+        }
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="setColorMode('light')">
+          <mat-icon>light_mode</mat-icon>
+          <span>Light</span>
+          @if (themeService.colorMode() === 'light') {
+            <mat-icon class="check-icon">check</mat-icon>
+          }
+        </button>
+        <button mat-menu-item (click)="setColorMode('dark')">
+          <mat-icon>dark_mode</mat-icon>
+          <span>Dark</span>
+          @if (themeService.colorMode() === 'dark') {
+            <mat-icon class="check-icon">check</mat-icon>
+          }
+        </button>
+        <button mat-menu-item (click)="setColorMode('system')">
+          <mat-icon>contrast</mat-icon>
+          <span>System</span>
+          @if (themeService.colorMode() === 'system') {
+            <mat-icon class="check-icon">check</mat-icon>
+          }
+        </button>
+      </mat-menu>
+
       <button mat-icon-button aria-label="Quick Menu" [matMenuTriggerFor]="appQuickMenu">
         <mat-icon>more_vert</mat-icon>
       </button>
       <mat-menu #appQuickMenu="matMenu">
         <button (click)="exportDatabase()" mat-menu-item>
           <mat-icon>download</mat-icon>
-          <span>Export Database</span>
+          <span>Export Database JSON</span>
+        </button>
+        <button routerLink="/settings" mat-menu-item>
+          <mat-icon>settings</mat-icon>
+          <span>Data &amp; Sync Settings</span>
         </button>
       </mat-menu>
     </div>
@@ -45,13 +106,32 @@
       <mat-nav-list>
         <h3 matSubheader>Menu</h3>
         @for (item of navItems; track item.link) {
-          <a mat-list-item [routerLink]="item.link">
-            <mat-icon matListItemIcon>{{item.icon}}</mat-icon>
-            <h4 matListItemTitle>{{item.label}}</h4>
+          <a
+            mat-list-item
+            [routerLink]="item.link"
+            routerLinkActive="active-nav"
+            [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+            (click)="isMobile() && appSideNav.close()"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <h4 matListItemTitle>{{ item.label }}</h4>
           </a>
         }
       </mat-nav-list>
     </mat-sidenav>
+
+    <!-- Collapsible AI Chat Drawer -->
+    <mat-sidenav
+      position="end"
+      [mode]="isMobile() ? 'over' : 'side'"
+      [opened]="chatOpen()"
+      (closedStart)="chatOpen.set(false)"
+      [fixedInViewport]="isMobile()"
+      fixedTopGap="56"
+    >
+      <app-ai-chat (closeChat)="chatOpen.set(false)"></app-ai-chat>
+    </mat-sidenav>
+
     <mat-sidenav-content>
       <router-outlet></router-outlet>
     </mat-sidenav-content>

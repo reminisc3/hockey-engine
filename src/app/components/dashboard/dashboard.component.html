@@ -1,30 +1,173 @@
-<div class="grid-container">
-  <h1 class="mat-h1">Dashboard</h1>
-  <mat-grid-list cols="2" rowHeight="350px">
-    @for (card of cards | async; track card) {
-      <mat-grid-tile [colspan]="card.cols" [rowspan]="card.rows">
-        <mat-card class="dashboard-card">
-          <mat-card-header>
-            <mat-card-title>
-              {{card.title}}
-              <button mat-icon-button class="more-button" [matMenuTriggerFor]="menu" aria-label="Toggle menu">
-                <mat-icon>more_vert</mat-icon>
-              </button>
-              <mat-menu #menu="matMenu" xPosition="before">
-                <button mat-menu-item>Expand</button>
-                <button mat-menu-item>Remove</button>
-              </mat-menu>
-            </mat-card-title>
-          </mat-card-header>
-          <mat-card-content class="dashboard-card-content">
-            @if (card.component) {
-              <div>
-                <ng-container *ngComponentOutlet="card.component"></ng-container>
+<div class="dashboard">
+  <div class="dashboard-header">
+    <div>
+      <h1 class="mat-headline-5">Dashboard</h1>
+      <p class="subtitle">
+        {{ summary.teams }} teams &bull; {{ summary.players }} players &bull; {{ summary.games }} games simulated &bull; Offline-ready
+      </p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/game">
+        <mat-icon>sports_esports</mat-icon>
+        Sim Game
+      </a>
+      <a mat-stroked-button routerLink="/players">
+        <mat-icon>person</mat-icon>
+        Players
+      </a>
+    </div>
+  </div>
+
+  <!-- Live NHL Scores -->
+  <mat-card class="dash-card scores-card">
+    <div class="card-top">
+      <div class="card-title-row">
+        <mat-icon>live_tv</mat-icon>
+        <h2>NHL Live Scores</h2>
+      </div>
+      <button mat-icon-button (click)="loadLiveScores()" [disabled]="loadingScores" title="Refresh scores" aria-label="Refresh scores">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+
+    @if (loadingScores) {
+      <div class="loading-center">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else if (liveScores.length > 0) {
+      <div class="scores-strip">
+        @for (game of liveScores; track game.id) {
+          <div class="score-tile">
+            <span class="game-state" [class.live]="game.gameState === 'LIVE' || game.gameState === 'CRIT'">
+              {{ formatGameState(game) }}
+            </span>
+            <div class="team-line">
+              <span class="team-abbrev">{{ game.awayTeam.abbrev }}</span>
+              <span class="team-score">{{ game.awayTeam.score ?? '-' }}</span>
+            </div>
+            <div class="team-line">
+              <span class="team-abbrev">{{ game.homeTeam.abbrev }}</span>
+              <span class="team-score">{{ game.homeTeam.score ?? '-' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="offline-scores-note">
+        <mat-icon>cloud_off</mat-icon>
+        <div>
+          <strong>Live scores unavailable offline</strong>
+          <p>Connect to the NHL API via <code>ng serve</code> proxy to fetch live games, or simulate matchups below.</p>
+        </div>
+        <a mat-stroked-button routerLink="/game">Simulate Matchup</a>
+      </div>
+    }
+  </mat-card>
+
+  <!-- Main Dashboard Grid -->
+  <div class="dash-grid">
+    <!-- Franchise Progress -->
+    <mat-card class="dash-card">
+      <div class="card-top">
+        <div class="card-title-row">
+          <mat-icon>emoji_events</mat-icon>
+          <h2>Franchise Progress</h2>
+        </div>
+        <a mat-button routerLink="/franchise">View All</a>
+      </div>
+
+      @if (activeFranchise; as f) {
+        <div class="franchise-summary">
+          <div class="franchise-name">{{ f.name }}</div>
+          <div class="franchise-sub">{{ f.teamName }} ({{ f.teamTriCode }}) &bull; {{ f.difficulty | titlecase }}</div>
+          <div class="record-grid">
+            <div class="rec-box">
+              <span class="rec-val">{{ f.record.wins }}-{{ f.record.losses }}-{{ f.record.otLosses }}</span>
+              <span class="rec-label">Record</span>
+            </div>
+            <div class="rec-box">
+              <span class="rec-val">{{ f.record.points }}</span>
+              <span class="rec-label">Points</span>
+            </div>
+            <div class="rec-box">
+              <span class="rec-val">{{ f.record.goalsFor }}:{{ f.record.goalsAgainst }}</span>
+              <span class="rec-label">GF:GA</span>
+            </div>
+          </div>
+          <div class="franchise-actions">
+            <a mat-flat-button color="primary" [routerLink]="['/franchise', f.id]">Open Franchise</a>
+            <a mat-stroked-button routerLink="/game">Sim Next Game</a>
+          </div>
+        </div>
+      } @else {
+        <p class="muted">No active franchise yet. Start one in the card next to this to track your season record and stats.</p>
+      }
+
+      @if (recentGames.length > 0) {
+        <div class="recent-section">
+          <h4>Recent Simulated Games</h4>
+          <div class="recent-games">
+            @for (g of recentGames; track g.id) {
+              <div class="recent-game-row">
+                <span><strong>{{ g.awayTeam.triCode }}</strong> {{ g.awayTeam.goals }} &ndash; {{ g.homeTeam.goals }} <strong>{{ g.homeTeam.triCode }}</strong></span>
+                <span class="tag">{{ g.wentToShootout ? 'SO' : g.wentToOvertime ? 'OT' : 'FINAL' }}</span>
               </div>
             }
-          </mat-card-content>
-        </mat-card>
-      </mat-grid-tile>
-    }
-  </mat-grid-list>
+          </div>
+        </div>
+      }
+    </mat-card>
+
+    <!-- Player Spotlight -->
+    <mat-card class="dash-card">
+      <div class="card-top">
+        <div class="card-title-row">
+          <mat-icon>star</mat-icon>
+          <h2>Player Spotlight</h2>
+        </div>
+      </div>
+      <app-player-spotlight></app-player-spotlight>
+    </mat-card>
+
+    <!-- Start New Franchise -->
+    <mat-card class="dash-card">
+      <div class="card-top">
+        <div class="card-title-row">
+          <mat-icon>add_circle</mat-icon>
+          <h2>Start a New Franchise</h2>
+        </div>
+      </div>
+
+      <form class="new-franchise-form" (ngSubmit)="startNewFranchise()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Franchise Name</mat-label>
+          <input matInput [(ngModel)]="newFranchiseName" name="franchiseName" placeholder="e.g. Broad Street Revival">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Select Team</mat-label>
+          <mat-select [(ngModel)]="newFranchiseTeamId" name="franchiseTeam">
+            @for (team of teams; track team.id) {
+              <mat-option [value]="team.id">{{ team.triCode }} &mdash; {{ team.fullName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Difficulty</mat-label>
+          <mat-select [(ngModel)]="newFranchiseDifficulty" name="difficulty">
+            <mat-option value="rookie">Rookie</mat-option>
+            <mat-option value="pro">Pro</mat-option>
+            <mat-option value="all-star">All-Star</mat-option>
+            <mat-option value="superstar">Superstar</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="!newFranchiseTeamId">
+          <mat-icon>rocket_launch</mat-icon>
+          Create Franchise
+        </button>
+      </form>
+    </mat-card>
+  </div>
 </div>

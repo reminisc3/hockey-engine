@@ -1,41 +1,81 @@
-<div class="mat-elevation-z2">
-  <mat-form-field>
-    <mat-label>Filter</mat-label>
-    <input matInput (keyup)="applyFilter($event)" placeholder="Filter" #input>
-  </mat-form-field>
-  <table mat-table class="mat-elevation-z8" matSort aria-label="Data Rows" [dataSource]="dataSource">
+<div class="data-table-shell mat-elevation-z2">
+  <div class="table-toolbar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-label>Search</mat-label>
+      <input
+        matInput
+        [(ngModel)]="searchText"
+        (ngModelChange)="applyFilter()"
+        [placeholder]="options?.searchPlaceholder || 'Search...'"
+      >
+      @if (searchText) {
+        <button mat-icon-button matSuffix aria-label="Clear search" (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      } @else {
+        <mat-icon matSuffix>search</mat-icon>
+      }
+    </mat-form-field>
 
-    @for(column of columns; track column.name) {
-
-      <ng-container [matColumnDef]="column.name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{column.label}}</th>
-        <td mat-cell *matCellDef="let row; let rowIndex = index">
-          @if($index == 0) {
-            <strong><a class="nav-row-title" (click)="onLoadRow(row, $event)">{{row | getProperty:column.name}}</a></strong>
+    @for (col of filterableColumns; track col.name) {
+      <mat-form-field appearance="outline" class="col-filter-field" subscriptSizing="dynamic">
+        <mat-label>{{ col.label }}</mat-label>
+        <mat-select [(ngModel)]="columnFilters[col.name]" (selectionChange)="applyFilter()">
+          <mat-option value="">All</mat-option>
+          @for (opt of filterOptions[col.name] || []; track opt) {
+            <mat-option [value]="opt">{{ opt }}</mat-option>
           }
-          @else {
-            <span>{{row | getProperty:column.name}}</span>
-          }
-          
-        </td>
-      </ng-container>
-
+        </mat-select>
+      </mat-form-field>
     }
 
-    <tr mat-header-row *matHeaderRowDef="columnNames"></tr>
-    <tr mat-row *matRowDef="let row; columns: columnNames;"></tr>
+    @if (hasActiveFilters()) {
+      <button mat-icon-button title="Clear all filters" aria-label="Clear all filters" (click)="clearAllFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+      </button>
+    }
 
-    <tr class="mat-row" *matNoDataRow>
-      <td class="mat-cell" [attr.colspan]="columns.length">No rows are available to be displayed</td>
-    </tr>
+    <span class="row-count">{{ dataSource.filteredData.length }} rows</span>
+  </div>
 
-  </table>
+  <div class="table-scroll">
+    <table mat-table matSort aria-label="Data Rows" [dataSource]="dataSource">
+      @for (column of columns; track column.name; let i = $index) {
+        <ng-container [matColumnDef]="column.name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header [class.align-right]="column.align === 'right'">
+            {{ column.label }}
+          </th>
+          <td mat-cell *matCellDef="let row" [class.align-right]="column.align === 'right'">
+            @if (i === 0) {
+              <strong>
+                <a class="nav-row-title" (click)="onLoadRow(row, $event)">
+                  {{ row | getProperty:column.name }}
+                </a>
+              </strong>
+            } @else {
+              <span>{{ row | getProperty:column.name }}</span>
+            }
+          </td>
+        </ng-container>
+      }
 
-  <mat-paginator #paginator
-      [length]="dataSource.data.length"
-      [pageIndex]="0"
-      [pageSize]="10"
-      [pageSizeOptions]="[5, 10, 20, 50, 100]"
-      aria-label="Select page">
-  </mat-paginator>
+      <tr mat-header-row *matHeaderRowDef="columnNames; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnNames;" (click)="onLoadRow(row, $event)" class="clickable-row"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty-cell" [attr.colspan]="columns.length">
+          No matching records found.
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    #paginator
+    [length]="dataSource.filteredData.length"
+    [pageIndex]="0"
+    [pageSize]="options?.pageSize || 15"
+    [pageSizeOptions]="options?.pageSizeOptions || [10, 15, 25, 50, 100]"
+    aria-label="Select page"
+  ></mat-paginator>
 </div>

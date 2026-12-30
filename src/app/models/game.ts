@@ -25,50 +25,23 @@ export class Game {
 
   private init(): Observable<any> {
 
-    let init$ = new Subject<void>();
+    const init$ = new Subject<void>();
 
-    //Observables for retrieving rosters for both teams
-    const homePlayers$ = this.homeTeam.roster ? of(this.homeTeam.roster) : of(
-      this.homeTeam.getRoster())
-      .pipe(
-        switchMap(x => x.then(players => players)),
-        map(players => this.homeTeam.roster = players)
-    );
-    const awayPlayers$ = this.awayTeam.roster ? of(this.awayTeam.roster) : of(
-      this.awayTeam.getRoster())
-      .pipe(
-        switchMap(x => x.then(players => players)),
-        map(players => this.awayTeam.roster = players)
-    );
+    if (!this.homeTeam.roster) {
+      this.homeTeam.roster = [];
+    }
+    if (!this.awayTeam.roster) {
+      this.awayTeam.roster = [];
+    }
+    if (!this.homeTeam.lines?.length && this.homeTeam.roster.length) {
+      this.homeTeam.lines = this.homeTeam.buildLinesFromRoster(this.homeTeam.roster);
+    }
+    if (!this.awayTeam.lines?.length && this.awayTeam.roster.length) {
+      this.awayTeam.lines = this.awayTeam.buildLinesFromRoster(this.awayTeam.roster);
+    }
 
-    //After rosters are retrieved, build lines if they are not present
-    const roster$ = of([homePlayers$, awayPlayers$]).pipe(combineLatestAll());
-
-    roster$.subscribe(rosters => {
-
-      //Observables for building lines for both teams
-      const homeLine$ = this.homeTeam.lines ? of(this.homeTeam.lines) : of(
-        this.homeTeam.autoBuildLines())
-        .pipe(
-          switchMap(lines => lines),
-          map(lines => this.homeTeam.lines = lines)
-        );
-
-      const awayLines$ = this.awayTeam.lines ? of(this.awayTeam.lines) : of(
-        this.awayTeam.autoBuildLines())
-        .pipe(
-          switchMap(lines => lines),
-          map(lines => this.awayTeam.lines = lines)
-        );
-
-      const lines$ = of([homeLine$, awayLines$]).pipe(combineLatestAll());
-
-      lines$.subscribe(lines => {
-        init$.next();
-        init$.complete();
-      })
-
-    });
+    init$.next();
+    init$.complete();
 
     return init$.asObservable();
 

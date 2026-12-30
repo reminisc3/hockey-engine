@@ -1,34 +1,37 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { DatabaseService } from '../../services/database.service';
 import { Team } from '../../models/team';
-import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
-import { RouterLink } from '@angular/router';
+import { DataTableComponent, TableColumn } from '../data-table/data-table.component';
 
 @Component({
-    selector: 'app-team-list',
-    templateUrl: './team-list.component.html',
-    styleUrls: ['./team-list.component.scss'],
-    standalone: true,
-    imports: [MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, RouterLink, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow]
+  selector: 'app-team-list',
+  templateUrl: './team-list.component.html',
+  styleUrls: ['./team-list.component.scss'],
+  standalone: true,
+  imports: [DataTableComponent]
 })
 export class TeamListComponent implements OnInit {
+  teams: Team[] = [];
+  displayedColumns: TableColumn[] = [
+    { name: 'fullName', label: 'Team' },
+    { name: 'triCode', label: 'Code' },
+    { name: 'conference.name', label: 'Conference', filterable: true },
+    { name: 'division.name', label: 'Division', filterable: true },
+    { name: 'venue.name', label: 'Arena' },
+    { name: 'venue.city', label: 'City' }
+  ];
 
-	teams: Team[] = [];
-	displayedColumns: string[] = ['fullName', 'conference', 'division'];
+  private cdr = inject(ChangeDetectorRef);
 
-	constructor(private dbService: DatabaseService) { }
+  constructor(private dbService: DatabaseService, private router: Router) {}
 
-	ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    this.teams = await this.dbService.getTeams();
+    this.cdr.detectChanges();
+  }
 
-		this.getTeams().then(teams => {
-			this.teams = teams;
-			console.warn(teams);
-		});
-
-	}
-
-	getTeams(): Promise<Team[]> {
-		return this.dbService.getTeams();
-	}
-
+  onLoadRow(data: { row: Team }): void {
+    this.router.navigate(['/team', data.row.id]);
+  }
 }

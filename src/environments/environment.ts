@@ -8,7 +8,7 @@ export const environment = {
   forcePlayerImport: true,
   currentTeams: [
     {id: 24, franchiseId: 32, triCode: 'ANA'},
-    {id: 53, franchiseId: 28, triCode: 'ARI'},
+    {id: 59, franchiseId: 40, triCode: 'UTA'},
     {id: 6, franchiseId: 6, triCode: 'BOS'},
     {id: 7, franchiseId: 19, triCode: 'BUF'},
     {id: 20, franchiseId: 21, triCode: 'CGY'},

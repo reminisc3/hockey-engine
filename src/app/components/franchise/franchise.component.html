@@ -1,1 +1,66 @@
-<p>franchise works!</p>
+<div class="franchise-detail-page">
+  @if (franchise; as f) {
+    <div class="header-row">
+      <div>
+        <h1 class="mat-headline-5">{{ f.name }}</h1>
+        <p class="subtitle">{{ f.teamName }} ({{ f.teamTriCode }}) &bull; {{ f.difficulty | titlecase }} &bull; Season {{ f.season }}</p>
+      </div>
+      <div class="header-actions">
+        <button mat-flat-button color="primary" (click)="simNextGame()" [disabled]="simming">
+          <mat-icon>play_arrow</mat-icon>
+          {{ simming ? 'Simulating...' : 'Sim Next Game' }}
+        </button>
+        <a mat-stroked-button routerLink="/game">Choose Opponent</a>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <mat-card class="kpi">
+        <span class="kpi-val">{{ f.record.wins }}-{{ f.record.losses }}-{{ f.record.otLosses }}</span>
+        <span class="kpi-label">Record</span>
+      </mat-card>
+      <mat-card class="kpi">
+        <span class="kpi-val">{{ f.record.points }}</span>
+        <span class="kpi-label">Points</span>
+      </mat-card>
+      <mat-card class="kpi">
+        <span class="kpi-val">{{ f.gamesPlayed }}</span>
+        <span class="kpi-label">Games Played</span>
+      </mat-card>
+      <mat-card class="kpi">
+        <span class="kpi-val">{{ f.record.goalsFor }}:{{ f.record.goalsAgainst }}</span>
+        <span class="kpi-label">GF : GA</span>
+      </mat-card>
+    </div>
+
+    <div class="detail-grid">
+      <mat-card class="panel">
+        <h3>Roster</h3>
+        <div class="list">
+          @for (p of roster; track p.id) {
+            <a class="row" [routerLink]="['/player', p.id]">
+              <span><strong>{{ p.fullName }}</strong> &middot; {{ p.positionCode }}</span>
+              <span class="ovr">{{ p.attributes?.overall ?? 75 }}</span>
+            </a>
+          }
+        </div>
+      </mat-card>
+
+      <mat-card class="panel">
+        <h3>Franchise Game Log</h3>
+        <div class="list">
+          @for (g of games; track g.id) {
+            <div class="row">
+              <span><strong>{{ g.awayTeam.triCode }}</strong> {{ g.awayTeam.goals }} &ndash; {{ g.homeTeam.goals }} <strong>{{ g.homeTeam.triCode }}</strong></span>
+              <span class="tag">{{ g.wentToShootout ? 'SO' : g.wentToOvertime ? 'OT' : 'FINAL' }}</span>
+            </div>
+          } @empty {
+            <p class="muted">No games played yet. Click "Sim Next Game" to kick off the season!</p>
+          }
+        </div>
+      </mat-card>
+    </div>
+  } @else {
+    <p>Franchise not found.</p>
+  }
+</div>

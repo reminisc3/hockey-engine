@@ -26,5 +26,20 @@
         ]
       }
     }
+  ],
+  "dataGroups": [
+    {
+      "name": "nhl-live-scores",
+      "urls": [
+        "/api-web/nhl/score/**",
+        "/api-web/nhl/standings/**"
+      ],
+      "cacheConfig": {
+        "maxSize": 20,
+        "maxAge": "6h",
+        "timeout": "5s",
+        "strategy": "freshness"
+      }
+    }
   ]
 }

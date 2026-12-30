@@ -1,36 +1,311 @@
-<h1 class="mat-headline-5">Simulate Game</h1>
-<div fxLayout="row wrap" fxLayoutGap="1em">
-  <div>
-    <form>
-      <h4 class="mat-h4">Select Home Team</h4>
-      <mat-form-field appearance="fill">
-        <mat-label>Home Team</mat-label>
-        <mat-select [(ngModel)]="homeTeam" name="homeTeam">
-          @for (team of teams; track team) {
-            <mat-option [value]="team">
-              {{team.fullName}}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </form>
+<div class="sim-page">
+  <div class="page-header">
+    <div>
+      <h1 class="mat-headline-5">Simulate Game</h1>
+      <p class="subtitle">Rating-driven 60-minute simulation with OT/SO, box scores, 3 stars &amp; play-by-play</p>
+    </div>
   </div>
-  <div>
-    <form>
-      <h4 class="mat-h4">Select Away Team</h4>
-      <mat-form-field appearance="fill">
-        <mat-label>Away Team</mat-label>
-        <mat-select [(ngModel)]="awayTeam" name="awayTeam">
-          @for (team of teams; track team) {
-            <mat-option [value]="team">
-              {{team.fullName}}
-            </mat-option>
+
+  <mat-card class="matchup-card">
+    <div class="matchup-selectors">
+      <div class="team-col">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Away Team</mat-label>
+          <mat-select [(ngModel)]="selectedAwayId" (selectionChange)="onTeamChange('away')">
+            @for (team of teams; track team.id) {
+              <mat-option [value]="team.id">{{ team.triCode }} &mdash; {{ team.fullName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (awayRatings) {
+          <div class="ratings-strip">
+            <span class="badge ovr">OVR {{ awayRatings.overall }}</span>
+            <span class="badge">OFF {{ awayRatings.offense }}</span>
+            <span class="badge">DEF {{ awayRatings.defense }}</span>
+            <span class="badge">GOL {{ awayRatings.goalie }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="vs-col">
+        <span class="vs-label">@</span>
+        <button mat-icon-button type="button" (click)="swapTeams()" title="Swap Home/Away" aria-label="Swap teams">
+          <mat-icon>swap_horiz</mat-icon>
+        </button>
+      </div>
+
+      <div class="team-col">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Home Team</mat-label>
+          <mat-select [(ngModel)]="selectedHomeId" (selectionChange)="onTeamChange('home')">
+            @for (team of teams; track team.id) {
+              <mat-option [value]="team.id">{{ team.triCode }} &mdash; {{ team.fullName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (homeRatings) {
+          <div class="ratings-strip">
+            <span class="badge ovr">OVR {{ homeRatings.overall }}</span>
+            <span class="badge">OFF {{ homeRatings.offense }}</span>
+            <span class="badge">DEF {{ homeRatings.defense }}</span>
+            <span class="badge">GOL {{ homeRatings.goalie }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="sim-controls">
+      @if (franchises.length > 0) {
+        <mat-form-field appearance="outline" class="franchise-select">
+          <mat-label>Link to Franchise (optional)</mat-label>
+          <mat-select [(ngModel)]="selectedFranchiseId">
+            <mat-option [value]="undefined">Exhibition Game</mat-option>
+            @for (f of franchises; track f.id) {
+              <mat-option [value]="f.id">{{ f.name }} ({{ f.teamTriCode }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <button mat-flat-button color="primary" class="sim-btn" (click)="simulate()" [disabled]="!canSimulate()">
+        <mat-icon>sports_hockey</mat-icon>
+        {{ simulating ? 'Simulating...' : 'Simulate Game' }}
+      </button>
+    </div>
+  </mat-card>
+
+  @if (result) {
+    <mat-card class="scoreboard-card">
+      <div class="scoreboard">
+        <div class="sb-team" [class.winner]="result.winnerTriCode === result.awayTeam.triCode">
+          <span class="sb-code">{{ result.awayTeam.triCode }}</span>
+          <span class="sb-name">{{ result.awayTeam.fullName }}</span>
+          <span class="sb-shots">{{ result.awayTeam.shots }} SOG</span>
+        </div>
+
+        <div class="sb-score">
+          <span class="score-num" [class.winner]="result.winnerTriCode === result.awayTeam.triCode">{{ result.awayTeam.goals }}</span>
+          <div class="sb-final">
+            <span class="final-tag">FINAL{{ result.wentToShootout ? '/SO' : result.wentToOvertime ? '/OT' : '' }}</span>
+          </div>
+          <span class="score-num" [class.winner]="result.winnerTriCode === result.homeTeam.triCode">{{ result.homeTeam.goals }}</span>
+        </div>
+
+        <div class="sb-team home" [class.winner]="result.winnerTriCode === result.homeTeam.triCode">
+          <span class="sb-code">{{ result.homeTeam.triCode }}</span>
+          <span class="sb-name">{{ result.homeTeam.fullName }}</span>
+          <span class="sb-shots">{{ result.homeTeam.shots }} SOG</span>
+        </div>
+      </div>
+
+      <table class="period-table">
+        <thead>
+          <tr>
+            <th>Team</th>
+            @for (p of result.periodScores; track p.period) {
+              <th>{{ p.period }}</th>
+            }
+            <th>T</th>
+            <th>SOG</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>{{ result.awayTeam.triCode }}</strong></td>
+            @for (p of result.periodScores; track p.period) {
+              <td>{{ p.awayGoals }}</td>
+            }
+            <td><strong>{{ result.awayTeam.goals }}</strong></td>
+            <td>{{ result.awayTeam.shots }}</td>
+          </tr>
+          <tr>
+            <td><strong>{{ result.homeTeam.triCode }}</strong></td>
+            @for (p of result.periodScores; track p.period) {
+              <td>{{ p.homeGoals }}</td>
+            }
+            <td><strong>{{ result.homeTeam.goals }}</strong></td>
+            <td>{{ result.homeTeam.shots }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </mat-card>
+
+    <div class="details-grid">
+      <mat-card class="stars-card">
+        <h3>Three Stars of the Game</h3>
+        <div class="stars-list">
+          @for (star of result.stars; track star.playerId) {
+            <a class="star-row" [routerLink]="['/player', star.playerId]">
+              <span class="star-rank">#{{ star.rank }}</span>
+              <div class="star-info">
+                <strong>{{ star.fullName }}</strong>
+                <span class="star-meta">{{ star.teamTriCode }} &bull; {{ star.positionCode }} &bull; {{ star.summary }}</span>
+              </div>
+            </a>
           }
-        </mat-select>
-      </mat-form-field>
-    </form>
-  </div>
-</div>
-<div>
-  <button mat-raised-button color="primary" (click)="simulate()" [disabled]="!canSimulate()">Simulate</button>
+        </div>
+      </mat-card>
+
+      <mat-card class="team-stats-card">
+        <h3>Team Comparison</h3>
+        <div class="stat-compare">
+          <div class="sc-row">
+            <span>{{ result.awayTeam.shots }}</span>
+            <span class="sc-label">Shots</span>
+            <span>{{ result.homeTeam.shots }}</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="getStatBarPct(result.awayTeam.shots, result.homeTeam.shots)"></mat-progress-bar>
+        </div>
+        <div class="stat-compare">
+          <div class="sc-row">
+            <span>{{ result.awayTeam.hits }}</span>
+            <span class="sc-label">Hits</span>
+            <span>{{ result.homeTeam.hits }}</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="getStatBarPct(result.awayTeam.hits, result.homeTeam.hits)"></mat-progress-bar>
+        </div>
+        <div class="stat-compare">
+          <div class="sc-row">
+            <span>{{ result.awayTeam.blocks }}</span>
+            <span class="sc-label">Blocks</span>
+            <span>{{ result.homeTeam.blocks }}</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="getStatBarPct(result.awayTeam.blocks, result.homeTeam.blocks)"></mat-progress-bar>
+        </div>
+        <div class="stat-compare">
+          <div class="sc-row">
+            <span>{{ getFaceoffPct(result.awayTeam.faceoffsWon, result.awayTeam.faceoffsTotal) }}</span>
+            <span class="sc-label">Faceoffs</span>
+            <span>{{ getFaceoffPct(result.homeTeam.faceoffsWon, result.homeTeam.faceoffsTotal) }}</span>
+          </div>
+          <mat-progress-bar mode="determinate" [value]="getStatBarPct(result.awayTeam.faceoffsWon, result.homeTeam.faceoffsWon)"></mat-progress-bar>
+        </div>
+        <div class="stat-compare">
+          <div class="sc-row">
+            <span>{{ result.awayTeam.powerPlayGoals }}/{{ result.awayTeam.powerPlays }}</span>
+            <span class="sc-label">Power Play</span>
+            <span>{{ result.homeTeam.powerPlayGoals }}/{{ result.homeTeam.powerPlays }}</span>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <mat-card class="tabs-card">
+      <mat-tab-group>
+        <mat-tab label="Scoring &amp; Penalties">
+          <div class="events-list">
+            @for (ev of result.events; track $index) {
+              <div class="event-row" [class.goal-event]="ev.type.includes('goal')" [class.penalty-event]="ev.type === 'penalty'">
+                <span class="ev-time">{{ ev.periodLabel }} {{ ev.clock }}</span>
+                <span class="ev-desc">{{ ev.description }}</span>
+              </div>
+            } @empty {
+              <p class="empty-note">No scoring or penalty events recorded.</p>
+            }
+          </div>
+        </mat-tab>
+
+        <mat-tab [label]="result.awayTeam.triCode + ' Box Score'">
+          <div class="table-wrap">
+            <table class="box-table">
+              <thead>
+                <tr>
+                  <th>Player</th><th>POS</th><th>G</th><th>A</th><th>PTS</th><th>SOG</th><th>HIT</th><th>BLK</th><th>PIM</th><th>+/-</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of getSkaters(result.awayPlayers); track p.playerId) {
+                  <tr>
+                    <td><a [routerLink]="['/player', p.playerId]">{{ p.fullName }}</a></td>
+                    <td>{{ p.positionCode }}</td>
+                    <td>{{ p.goals }}</td>
+                    <td>{{ p.assists }}</td>
+                    <td><strong>{{ p.points }}</strong></td>
+                    <td>{{ p.shots }}</td>
+                    <td>{{ p.hits }}</td>
+                    <td>{{ p.blocks }}</td>
+                    <td>{{ p.pim }}</td>
+                    <td>{{ p.plusMinus > 0 ? '+' + p.plusMinus : p.plusMinus }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <table class="box-table goalie-table">
+              <thead>
+                <tr><th>Goalie</th><th>SV</th><th>SA</th><th>GA</th><th>SV%</th></tr>
+              </thead>
+              <tbody>
+                @for (g of getGoalies(result.awayPlayers); track g.playerId) {
+                  <tr>
+                    <td><a [routerLink]="['/player', g.playerId]">{{ g.fullName }}</a></td>
+                    <td>{{ g.saves }}</td>
+                    <td>{{ g.shotsAgainst }}</td>
+                    <td>{{ g.goalsAgainst }}</td>
+                    <td>{{ ((g.savePct ?? 0) * 100).toFixed(1) }}%</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </mat-tab>
+
+        <mat-tab [label]="result.homeTeam.triCode + ' Box Score'">
+          <div class="table-wrap">
+            <table class="box-table">
+              <thead>
+                <tr>
+                  <th>Player</th><th>POS</th><th>G</th><th>A</th><th>PTS</th><th>SOG</th><th>HIT</th><th>BLK</th><th>PIM</th><th>+/-</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of getSkaters(result.homePlayers); track p.playerId) {
+                  <tr>
+                    <td><a [routerLink]="['/player', p.playerId]">{{ p.fullName }}</a></td>
+                    <td>{{ p.positionCode }}</td>
+                    <td>{{ p.goals }}</td>
+                    <td>{{ p.assists }}</td>
+                    <td><strong>{{ p.points }}</strong></td>
+                    <td>{{ p.shots }}</td>
+                    <td>{{ p.hits }}</td>
+                    <td>{{ p.blocks }}</td>
+                    <td>{{ p.pim }}</td>
+                    <td>{{ p.plusMinus > 0 ? '+' + p.plusMinus : p.plusMinus }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <table class="box-table goalie-table">
+              <thead>
+                <tr><th>Goalie</th><th>SV</th><th>SA</th><th>GA</th><th>SV%</th></tr>
+              </thead>
+              <tbody>
+                @for (g of getGoalies(result.homePlayers); track g.playerId) {
+                  <tr>
+                    <td><a [routerLink]="['/player', g.playerId]">{{ g.fullName }}</a></td>
+                    <td>{{ g.saves }}</td>
+                    <td>{{ g.shotsAgainst }}</td>
+                    <td>{{ g.goalsAgainst }}</td>
+                    <td>{{ ((g.savePct ?? 0) * 100).toFixed(1) }}%</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-card>
+  }
+
+  @if (recentGames.length > 0) {
+    <mat-card class="recent-card">
+      <h3>Recent Simulated Games</h3>
+      <div class="recent-list">
+        @for (g of recentGames; track g.id) {
+          <button mat-stroked-button class="recent-chip" (click)="viewRecent(g)">
+            {{ g.awayTeam.triCode }} {{ g.awayTeam.goals }} &ndash; {{ g.homeTeam.goals }} {{ g.homeTeam.triCode }}
+            @if (g.wentToShootout) { <span>(SO)</span> } @else if (g.wentToOvertime) { <span>(OT)</span> }
+          </button>
+        }
+      </div>
+    </mat-card>
+  }
 </div>

@@ -1,1 +1,35 @@
-<p>franchise-list works!</p>
+<div class="franchise-list-page">
+  <div class="header-row">
+    <h1 class="mat-headline-5">Franchises</h1>
+    <a mat-flat-button color="primary" routerLink="/">
+      <mat-icon>add</mat-icon>
+      New Franchise
+    </a>
+  </div>
+
+  @if (franchises.length > 0) {
+    <div class="cards-grid">
+      @for (f of franchises; track f.id) {
+        <mat-card class="franchise-card">
+          <h3>{{ f.name }}</h3>
+          <p class="meta">{{ f.teamName }} ({{ f.teamTriCode }}) &bull; {{ f.difficulty | titlecase }}</p>
+          <div class="record">
+            <strong>{{ f.record.wins }}-{{ f.record.losses }}-{{ f.record.otLosses }}</strong>
+            <span>{{ f.record.points }} PTS</span>
+          </div>
+          <div class="actions">
+            <a mat-stroked-button color="primary" [routerLink]="['/franchise', f.id]">Open</a>
+            <button mat-icon-button color="warn" (click)="deleteFranchise(f.id)" aria-label="Delete franchise">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+  } @else {
+    <mat-card class="empty-card">
+      <p>You haven't created any franchises yet. Head to the Dashboard to start your first dynasty!</p>
+      <a mat-flat-button color="primary" routerLink="/">Go to Dashboard</a>
+    </mat-card>
+  }
+</div>

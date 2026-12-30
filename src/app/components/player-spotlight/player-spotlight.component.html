@@ -1,19 +1,36 @@
-<mat-card class="mat-elevation-z2 player-spotlight-card">
-    <mat-card-header>
-        <div mat-card-avatar class="spotlight-header-image"></div>
-        <mat-card-title>Matvei Michkov</mat-card-title>
-        <mat-card-subtitle>Flyers RW</mat-card-subtitle>
-    </mat-card-header>
-    <img mat-card-image src="/assets/images/michkov-01.jpg" alt="Matvei Michkov">
-    <mat-card-content>
-        <p>
-            Michkov became an important piece of the puzzle for the Philadelphia Flyers earlier than expected. The No. 7
-            pick of the 2023 NHL Draft had a three-year contract with SKA St. Petersburg of the Kontinental Hockey
-            League, but the final two seasons of that contract were terminated June 25, 2024, and Michkov signed a
-            three-year, entry-level contract with the Flyers on July 1.
-        </p>
-    </mat-card-content>
-    <mat-card-actions>
-        <button mat-button>VIEW PLAYER</button>
-    </mat-card-actions>
-</mat-card>
+<div class="spotlight-body">
+  @if (player) {
+    <div class="spotlight-header">
+      <div class="ovr-circle">{{ player.attributes?.overall ?? 85 }}</div>
+      <div class="player-meta">
+        <div class="player-name">{{ player.fullName }}</div>
+        <div class="player-sub">{{ player.teamId }} &bull; {{ player.positionCode }} &bull; #{{ player.sweaterNumber }}</div>
+      </div>
+      <button mat-icon-button type="button" (click)="nextPlayer()" title="Next spotlight player" aria-label="Next player">
+        <mat-icon>shuffle</mat-icon>
+      </button>
+    </div>
+
+    @if (player.lastName === 'Michkov') {
+      <img class="spotlight-img" src="/assets/images/michkov-01.jpg" [alt]="player.fullName">
+    }
+
+    <div class="attr-grid">
+      @for (pair of getAttributePairs(); track pair.label) {
+        <div class="attr-chip">
+          <span class="attr-label">{{ pair.label }}</span>
+          <span class="attr-val">{{ pair.value }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="spotlight-actions">
+      <a mat-stroked-button color="primary" [routerLink]="['/player', player.id]">
+        <mat-icon>person</mat-icon>
+        View Player
+      </a>
+    </div>
+  } @else {
+    <p class="empty-note">Loading spotlight player...</p>
+  }
+</div>

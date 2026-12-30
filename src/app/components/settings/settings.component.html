@@ -1,37 +1,93 @@
-<h2>Settings</h2>
+<div class="settings-page">
+  <h1 class="mat-headline-5">Settings</h1>
 
-<mat-accordion multi>
+  <div class="db-summary-row">
+    <div class="stat-pill">
+      <span class="stat-value">{{ summary.teams }}</span>
+      <span class="stat-label">Teams</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-value">{{ summary.players }}</span>
+      <span class="stat-label">Players</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-value">{{ summary.franchises }}</span>
+      <span class="stat-label">Franchises</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-value">{{ summary.games }}</span>
+      <span class="stat-label">Games Simmed</span>
+    </div>
+  </div>
 
-    <!-- BASIC SETTINGS -->
+  @if (statusMessage) {
+    <div class="status-banner" [class.error]="isError">
+      <mat-icon>{{ isError ? 'error' : 'check_circle' }}</mat-icon>
+      <span>{{ statusMessage }}</span>
+    </div>
+  }
+
+  <mat-accordion multi>
     <mat-expansion-panel [expanded]="true">
-        <mat-expansion-panel-header>
-            <mat-panel-title>
-                Basic
-            </mat-panel-title>
-            <mat-panel-description>
-            </mat-panel-description>
-        </mat-expansion-panel-header>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Offline Data Backup &amp; Restore</mat-panel-title>
+        <mat-panel-description>Export or import rosters and ratings without re-generating</mat-panel-description>
+      </mat-expansion-panel-header>
 
+      <mat-action-list>
+        <mat-list-item (click)="onExportPortable()">
+          <mat-icon matListItemIcon>download</mat-icon>
+          <div matListItemTitle>Export Portable Seed JSON</div>
+          <div matListItemLine>Downloads teams, players, baseline ratings, franchises &amp; games</div>
+        </mat-list-item>
+
+        <mat-list-item (click)="onExportDexie()">
+          <mat-icon matListItemIcon>archive</mat-icon>
+          <div matListItemTitle>Export Full Dexie Database</div>
+          <div matListItemLine>Native dexie-export-import archive format</div>
+        </mat-list-item>
+
+        <mat-list-item (click)="fileInput.click()">
+          <mat-icon matListItemIcon>upload</mat-icon>
+          <div matListItemTitle>Import Database Backup JSON</div>
+          <div matListItemLine>Supports both portable seed JSON and Dexie export archives</div>
+        </mat-list-item>
+        <input #fileInput type="file" accept=".json,application/json" hidden (change)="onImportFile($event)">
+
+        <mat-divider></mat-divider>
+
+        <mat-list-item (click)="onRestoreBundled()">
+          <mat-icon matListItemIcon>restore</mat-icon>
+          <div matListItemTitle>Restore Bundled Offline Rosters</div>
+          <div matListItemLine>Reloads the 32-team baseline dataset from assets/database/seed-data.json</div>
+        </mat-list-item>
+      </mat-action-list>
     </mat-expansion-panel>
 
     <mat-expansion-panel [expanded]="true">
-        <mat-expansion-panel-header>
-            <mat-panel-title>
-                Advanced Settings
-            </mat-panel-title>
-            <mat-panel-description>
+      <mat-expansion-panel-header>
+        <mat-panel-title>NHL API Live Sync</mat-panel-title>
+        <mat-panel-description>Pull current rosters &amp; stats directly from api-web.nhle.com</mat-panel-description>
+      </mat-expansion-panel-header>
 
-            </mat-panel-description>
-        </mat-expansion-panel-header>
+      @if (seedProgress$ | async; as progress) {
+        @if (progress.stage === 'teams' || progress.stage === 'rosters') {
+          <div class="sync-progress">
+            <mat-progress-bar mode="determinate" [value]="getProgressValue(progress)"></mat-progress-bar>
+            <p class="progress-text">
+              {{ progress.message }} &bull; {{ progress.playersImported }} players imported
+            </p>
+          </div>
+        }
+      }
 
-        <h3>NHL API</h3>
-
-        <mat-action-list>
-            <mat-list-item (click)="onSyncAll()">
-                <mat-icon matListItemIcon>import_export</mat-icon>
-                <div matListItemTitle>Import All Data from NHL API</div>
-            </mat-list-item>
-        </mat-action-list>
-
+      <mat-action-list>
+        <mat-list-item (click)="onSyncAll()">
+          <mat-icon matListItemIcon>sync</mat-icon>
+          <div matListItemTitle>Import All 32 Teams &amp; Rosters from NHL API</div>
+          <div matListItemLine>Preserves customized player ratings and generates baseline ratings for new players</div>
+        </mat-list-item>
+      </mat-action-list>
     </mat-expansion-panel>
-</mat-accordion>
+  </mat-accordion>
+</div>
