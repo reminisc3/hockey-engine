@@ -1,32 +1,276 @@
-@if (player) {
-  <div>
-    <!-- PLAYER OVERVIEW -->
-    <div class="player-banner"
-      [style.background-image]="'url(https://assets.nhle.com/mugs/actionshots/1296x729/' + player.id + '.jpg)'">
-    </div>
-    <div [style.margin-top.px]="8"></div>
-    <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="16px">
-      <!-- MUGSHOT -->
-      <div class="mugshot-wrapper">
-        <img class="mugshot-image mat-elevation-z4" [ngSrc]="player.headshot" width="120" height="120">
+<div class="player-page">
+  <div class="back-row">
+    <a mat-button routerLink="/players">
+      <mat-icon>arrow_back</mat-icon>
+      All Players
+    </a>
+    @if (team) {
+      <a mat-button [routerLink]="['/team', team.id]">
+        <mat-icon>groups</mat-icon>
+        {{ team.fullName }}
+      </a>
+    }
+  </div>
+
+  @if (loading) {
+    <mat-card class="state-card">
+      <p>Loading player profile...</p>
+    </mat-card>
+  } @else if (notFound) {
+    <mat-card class="state-card">
+      <mat-icon class="state-icon">person_off</mat-icon>
+      <h2>Player not found</h2>
+      <p>No player with ID <code>{{ playerId }}</code> exists in the local database.</p>
+      <a mat-flat-button color="primary" routerLink="/players">Browse Players</a>
+    </mat-card>
+  } @else if (player) {
+    <!-- NHL.com / ESPN Style Hero Card -->
+    <section class="hero-card mat-elevation-z3">
+      @if (!bannerFailed) {
+        <img
+          class="hero-banner-img"
+          [src]="'https://assets.nhle.com/mugs/actionshots/1296x729/' + player.id + '.jpg'"
+          alt=""
+          (error)="bannerFailed = true"
+        >
+      }
+      <div class="hero-scrim"></div>
+
+      <div class="hero-content">
+        <div class="identity-row">
+          <div class="avatar-frame">
+            @if (hasHeadshot) {
+              <img
+                class="avatar-img"
+                [src]="player.headshot"
+                [alt]="player.fullName"
+                (error)="headshotFailed = true"
+              >
+            } @else {
+              <span class="avatar-initials">{{ initials }}</span>
+            }
+            @if (player.sweaterNumber) {
+              <span class="jersey-badge">#{{ player.sweaterNumber }}</span>
+            }
+          </div>
+
+          <div class="identity-text">
+            <div class="name-line">
+              <h1>{{ player.firstName }} <span class="last-name">{{ player.lastName }}</span></h1>
+              @if (player.captain) {
+                <span class="captain-chip">C</span>
+              } @else if (player.alternateCaptain) {
+                <span class="captain-chip">A</span>
+              }
+            </div>
+            <div class="meta-line">
+              @if (team) {
+                <a class="team-link" [routerLink]="['/team', team.id]">{{ team.fullName }}</a>
+              } @else if (player.teamId) {
+                <span>{{ player.teamId }}</span>
+              }
+              <span class="dot">&bull;</span>
+              <span>{{ player.positionCode }}</span>
+              @if (player.shootsCatches) {
+                <span class="dot">&bull;</span>
+                <span>{{ isGoalie ? 'Catches' : 'Shoots' }} {{ player.shootsCatches }}</span>
+              }
+              <span class="dot">&bull;</span>
+              <span>{{ getHeightDisplay() }}, {{ player.weightInPounds || player.weight || '—' }} lbs</span>
+            </div>
+          </div>
+
+          <div class="ovr-badge" [ngClass]="getHeroRatingClass(player.attributes?.overall ?? 75)">
+            <span class="ovr-num">{{ player.attributes?.overall ?? 75 }}</span>
+            <span class="ovr-label">OVR</span>
+          </div>
+        </div>
+
+        <!-- Quick Stat Strip (ESPN/NHL.com style) -->
+        <div class="quick-stats">
+          @if (isGoalie) {
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.gp }}</span><span class="qs-lbl">GP</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.saves }}</span><span class="qs-lbl">SV</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.shotsAgainst }}</span><span class="qs-lbl">SA</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.goalsAgainst }}</span><span class="qs-lbl">GA</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.shotsAgainst ? (simTotals.savePct * 100 | number:'1.1-1') + '%' : '—' }}</span><span class="qs-lbl">SV%</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.gp ? (simTotals.gaa | number:'1.2-2') : '—' }}</span><span class="qs-lbl">GAA</span></div>
+          } @else {
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.gp }}</span><span class="qs-lbl">GP</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.goals }}</span><span class="qs-lbl">G</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.assists }}</span><span class="qs-lbl">A</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.points }}</span><span class="qs-lbl">PTS</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ formatPlusMinus(simTotals.plusMinus) }}</span><span class="qs-lbl">+/-</span></div>
+            <div class="qs-cell"><span class="qs-val">{{ simTotals.shots }}</span><span class="qs-lbl">SOG</span></div>
+          }
+        </div>
       </div>
-      <!-- PLAYER DETAILS -->
-      <mat-list role="list">
-        <mat-list-item role="listitem">{{player.firstName}} {{player.lastName}}</mat-list-item>
-        <mat-list-item role="listitem">{{player.positionCode}}</mat-list-item>
-        <mat-list-item role="listitem">{{getHeightDisplay()}} {{player.weightInPounds}} lbs</mat-list-item>
-        <mat-list-item role="listitem">{{player.birthCountry}}</mat-list-item>
-      </mat-list>
-    </div>
-    <!-- PLAYER TABS -->
-    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="center">
-      <mat-tab label="Details"></mat-tab>
-      <mat-tab label="Attributes">
-        <div [style.margin-top.px]="24"></div>
-        <player-attribute-editor [player]="player"></player-attribute-editor>
+    </section>
+
+    <!-- Tabs: Overview / Stats / Attributes -->
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="200ms" class="player-tabs">
+      <!-- OVERVIEW -->
+      <mat-tab label="Overview">
+        <div class="overview-grid">
+          <mat-card class="info-card">
+            <h3>Player Bio</h3>
+            <dl class="bio-list">
+              <div class="bio-row"><dt>Team</dt><dd>{{ team?.fullName || player.teamId || 'Free Agent' }}</dd></div>
+              <div class="bio-row"><dt>Position</dt><dd>{{ player.positionCode }}</dd></div>
+              <div class="bio-row"><dt>Number</dt><dd>{{ player.sweaterNumber ? '#' + player.sweaterNumber : '—' }}</dd></div>
+              <div class="bio-row"><dt>Height / Weight</dt><dd>{{ getHeightDisplay() }} / {{ player.weightInPounds || player.weight || '—' }} lbs</dd></div>
+              <div class="bio-row"><dt>{{ isGoalie ? 'Catches' : 'Shoots' }}</dt><dd>{{ player.shootsCatches || '—' }}</dd></div>
+              <div class="bio-row"><dt>Age</dt><dd>{{ getAge() }}</dd></div>
+              <div class="bio-row"><dt>Birthplace</dt><dd>{{ getBirthplace() }}</dd></div>
+              <div class="bio-row"><dt>Draft</dt>
+                <dd>
+                  @if (player.draftDetails?.year) {
+                    {{ player.draftDetails.year }}, Rd {{ player.draftDetails.round }} (#{{ player.draftDetails.overallPick }} overall)
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+            </dl>
+          </mat-card>
+
+          <mat-card class="info-card ratings-card">
+            <h3>Ratings Breakdown</h3>
+            <div class="bars-grid">
+              @for (attr of attributeBars; track attr.key) {
+                <div class="bar-item">
+                  <div class="bar-header">
+                    <span class="bar-label">{{ attr.label }}</span>
+                    <span class="bar-val" [ngClass]="'text-' + attr.tier">{{ attr.value }}</span>
+                  </div>
+                  <mat-progress-bar mode="determinate" [value]="attr.value" [ngClass]="'bar-' + attr.tier"></mat-progress-bar>
+                </div>
+              }
+            </div>
+          </mat-card>
+        </div>
       </mat-tab>
+
+      <!-- STATS -->
       <mat-tab label="Stats">
+        <div class="stats-section">
+          <mat-card class="info-card">
+            <div class="card-head">
+              <h3>Simulated Game Log</h3>
+              <a mat-stroked-button routerLink="/game">Sim a Game</a>
+            </div>
+            @if (gameLog.length > 0) {
+              <div class="table-wrap">
+                <table class="stats-table">
+                  @if (isGoalie) {
+                    <thead>
+                      <tr>
+                        <th>Date</th><th>Matchup</th><th>Result</th>
+                        <th>SV</th><th>SA</th><th>GA</th><th>SV%</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of gameLog; track row.gameId || $index) {
+                        <tr>
+                          <td>{{ row.playedAt | date:'MMM d' }}</td>
+                          <td>{{ row.opponent }}</td>
+                          <td><strong>{{ row.result }}</strong></td>
+                          <td>{{ row.box.saves ?? 0 }}</td>
+                          <td>{{ row.box.shotsAgainst ?? 0 }}</td>
+                          <td>{{ row.box.goalsAgainst ?? 0 }}</td>
+                          <td>{{ row.box.shotsAgainst ? (((row.box.savePct ?? 0) * 100) | number:'1.1-1') + '%' : '—' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  } @else {
+                    <thead>
+                      <tr>
+                        <th>Date</th><th>Matchup</th><th>Result</th>
+                        <th>G</th><th>A</th><th>PTS</th><th>+/-</th><th>SOG</th><th>HIT</th><th>BLK</th><th>PIM</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of gameLog; track row.gameId || $index) {
+                        <tr>
+                          <td>{{ row.playedAt | date:'MMM d' }}</td>
+                          <td>{{ row.opponent }}</td>
+                          <td><strong>{{ row.result }}</strong></td>
+                          <td>{{ row.box.goals }}</td>
+                          <td>{{ row.box.assists }}</td>
+                          <td><strong>{{ row.box.points }}</strong></td>
+                          <td>{{ formatPlusMinus(row.box.plusMinus) }}</td>
+                          <td>{{ row.box.shots }}</td>
+                          <td>{{ row.box.hits }}</td>
+                          <td>{{ row.box.blocks }}</td>
+                          <td>{{ row.box.pim }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td colspan="3"><strong>TOTALS ({{ simTotals.gp }} GP)</strong></td>
+                        <td><strong>{{ simTotals.goals }}</strong></td>
+                        <td><strong>{{ simTotals.assists }}</strong></td>
+                        <td><strong>{{ simTotals.points }}</strong></td>
+                        <td><strong>{{ formatPlusMinus(simTotals.plusMinus) }}</strong></td>
+                        <td><strong>{{ simTotals.shots }}</strong></td>
+                        <td><strong>{{ simTotals.hits }}</strong></td>
+                        <td><strong>{{ simTotals.blocks }}</strong></td>
+                        <td><strong>{{ simTotals.pim }}</strong></td>
+                      </tr>
+                    </tfoot>
+                  }
+                </table>
+              </div>
+            } @else {
+              <p class="empty-note">
+                No simulated games yet for {{ player.fullName }}. Simulate a game featuring {{ team?.triCode || player.teamId }} to start building their game log!
+              </p>
+            }
+          </mat-card>
+
+          <mat-card class="info-card">
+            <h3>Historical NHL / Career Season Stats</h3>
+            @if (seasonStats.length > 0) {
+              <div class="table-wrap">
+                <table class="stats-table">
+                  <thead>
+                    <tr>
+                      <th>Season</th><th>Team</th><th>League</th>
+                      <th>GP</th><th>G</th><th>A</th><th>PTS</th><th>PIM</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (s of seasonStats; track $index) {
+                      <tr>
+                        <td>{{ formatSeason(s.season) }}</td>
+                        <td>{{ s.teamName }}</td>
+                        <td>{{ s.leagueAbbrev }}</td>
+                        <td>{{ s.gamesPlayed }}</td>
+                        <td>{{ s.goals }}</td>
+                        <td>{{ s.assists }}</td>
+                        <td><strong>{{ s.points }}</strong></td>
+                        <td>{{ s.pim }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="empty-note">
+                No historical season totals cached locally. Sync rosters from the NHL API in <a routerLink="/settings">Settings</a> to populate career NHL stats.
+              </p>
+            }
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- ATTRIBUTES EDITOR -->
+      <mat-tab label="Edit Attributes">
+        <mat-card class="info-card editor-card">
+          <player-attribute-editor [player]="player" (saved)="onAttributesSaved()"></player-attribute-editor>
+        </mat-card>
       </mat-tab>
     </mat-tab-group>
-  </div>
-}
+  }
+</div>

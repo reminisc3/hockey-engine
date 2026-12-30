@@ -1,5 +1,5 @@
 
-import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +22,7 @@ import { GoalieAttributeDictionary, GoalieAttributes } from 'src/app/models/goal
 export class PlayerAttributeEditorComponent {
 
   @Input() player!: Player;
+  @Output() saved = new EventEmitter<void>();
 
   attributeFormGroup: FormGroup;
   attributes: {key: string, label: string}[] = [];
@@ -56,6 +57,7 @@ export class PlayerAttributeEditorComponent {
     });
 
     this.dbService.updatePlayer(this.player).then(() => {
+      this.saved.emit();
       this._snackBar.open('Player attributes saved', 'Dismiss', { duration: 3000 });
     });
 

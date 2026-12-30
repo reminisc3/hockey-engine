@@ -460,6 +460,13 @@ export class DatabaseService {
     return this.db.players.where('id').equals(+playerId).first();
   }
 
+  async getPlayerSeasonStats(playerId: number | string): Promise<dataModel.SeasonStats[]> {
+    if (!this.isBrowser) return [];
+    await this.ensureInitialized();
+    const rows = await this.db.seasonStats.where('playerId').equals(+playerId).toArray();
+    return rows.sort((a, b) => (b.season || 0) - (a.season || 0));
+  }
+
   async getPlayers(): Promise<dataModel.Player[]> {
     if (!this.isBrowser) return [];
     await this.ensureInitialized();
