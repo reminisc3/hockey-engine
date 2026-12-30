@@ -1,11 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { Player } from '../../models/player';
 import { DatabaseService } from '../../services/database.service';
 import { PlayerAttributeEditorComponent } from '../player-attribute-editor/player-attribute-editor.component';
 
 import { MatTabsModule } from '@angular/material/tabs';
-import { NgOptimizedImage } from '@angular/common'
 import { FlexLayoutModule } from 'ngx-flexible-layout';
 import { Team } from 'src/app/models/team';
 import { MatListModule } from '@angular/material/list';
@@ -13,21 +13,9 @@ import { MatListModule } from '@angular/material/list';
 @Component({
     selector: 'app-player',
     templateUrl: './player.component.html',
-<<<<<<< HEAD
-<<<<<<< HEAD
     styleUrls: ['./player.component.scss'],
-<<<<<<< HEAD
-    changeDetection: ChangeDetectionStrategy.Eager,
-=======
->>>>>>> 356a680d (Update packages)
-    standalone: false
-=======
-    styleUrls: ['./player.component.scss']
->>>>>>> 494e28c7 (Updates)
-=======
-    styleUrls: ['./player.component.scss'],
+    standalone: true,
     imports: [CommonModule, PlayerAttributeEditorComponent, MatListModule, MatTabsModule, NgOptimizedImage, FlexLayoutModule]
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
 })
 export class PlayerComponent implements OnInit {
 

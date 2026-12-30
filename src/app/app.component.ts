@@ -1,27 +1,14 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-=======
-import { Component, ChangeDetectorRef, signal, inject } from '@angular/core';
->>>>>>> 81ba187c (Updates)
-import { UntypedFormControl } from '@angular/forms';
-=======
-import { Component, signal, inject } from '@angular/core';
-<<<<<<< HEAD
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
->>>>>>> 494e28c7 (Updates)
-=======
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
+import { CommonModule, AsyncPipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { MediaMatcher } from '@angular/cdk/layout';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { DatabaseService } from './services/database.service';
 import { LoadingService } from './services/loading.service';
 import { FlexModule } from 'ngx-flexible-layout/flex';
+import { ExtendedModule } from 'ngx-flexible-layout/extended';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { AsyncPipe, CommonModule } from '@angular/common';
-import { ExtendedModule } from 'ngx-flexible-layout/extended';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
@@ -32,19 +19,31 @@ import { GlobalSearchComponent } from './components/global-search/global-search.
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-    changeDetection: ChangeDetectionStrategy.Eager,
-=======
->>>>>>> 356a680d (Update packages)
-    standalone: false
-=======
-    imports: [FlexModule, MatToolbar, MatIconButton, MatIcon, RouterLink, NgIf, ExtendedModule, MatFormField, MatInput, FormsModule, MatAutocompleteTrigger, ReactiveFormsModule, MatAutocomplete, NgFor, MatOption, MatMenuTrigger, MatMenu, MatMenuItem, MatProgressBar, MatSidenavContainer, MatSidenav, MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatSidenavContent, RouterOutlet, AsyncPipe, GlobalSearchComponent]
->>>>>>> 494e28c7 (Updates)
-=======
-    imports: [CommonModule, FlexModule, MatToolbar, MatIconButton, MatIcon, RouterLink, ExtendedModule, MatMenuTrigger, MatMenu, MatMenuItem, MatProgressBar, MatSidenavContainer, MatSidenav, MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatSidenavContent, RouterOutlet, AsyncPipe, GlobalSearchComponent]
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
+    standalone: true,
+    imports: [
+      CommonModule,
+      AsyncPipe,
+      FlexModule,
+      ExtendedModule,
+      MatToolbar,
+      MatIconButton,
+      MatIcon,
+      RouterLink,
+      RouterOutlet,
+      MatMenuTrigger,
+      MatMenu,
+      MatMenuItem,
+      MatProgressBar,
+      MatSidenavContainer,
+      MatSidenav,
+      MatSidenavContent,
+      MatNavList,
+      MatListSubheaderCssMatStyler,
+      MatListItem,
+      MatListItemIcon,
+      MatListItemTitle,
+      GlobalSearchComponent
+    ]
 })
 export class AppComponent {
 

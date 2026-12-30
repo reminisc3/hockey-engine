@@ -1,22 +1,11 @@
 import { Division } from './division';
 import { Player } from './player';
 import { DatabaseService } from '../services/database.service';
-<<<<<<< HEAD
 import { GameStats } from './game-stats';
 import { TeamLine } from './team-line';
+import { PlayerAttributes } from './player-attributes';
 import { inject } from '@angular/core';
 import { Observable, of, Subject, switchMap } from 'rxjs';
-=======
-import { inject } from '@angular/core';
-
-export class TeamStats {
-  goals: number = 0;
-  shots: number = 0;
-  sog: number = 0;
-  powerPlays: number = 0;
-  powerPlayGoals: number = 0;
-}
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
 
 export class Team {
   id: number;
@@ -55,29 +44,16 @@ export class Team {
   shortName: string;
   officialSiteUrl?: string;
   active?: boolean;
-<<<<<<< HEAD
   roster?: Player[];
   gameStats?: GameStats;
   lines: TeamLine[];
 
   private dbService = inject(DatabaseService);
-=======
-  players?: Player[];
-  stats?: TeamStats;
-
-  private dbService: DatabaseService = inject(DatabaseService);
-
-  constructor(teamId: string|number) {
-
-    this.stats = new TeamStats();
-    this.getRoster(teamId).then(players => this.players = players);
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
 
   constructor() {
     
   }
 
-<<<<<<< HEAD
   getRoster(): Promise<Player[]> {
     return this.dbService.getRoster(this.id).then(players => this.roster = players);
   }
@@ -191,7 +167,11 @@ export class Team {
       //Build the 3 Penalty Kill lines
       //The top rated defensive players will be on higher lines
       let pkLines = [];
-      const topDefensivePlayers = [...players].sort((playerA, playerB) => playerB.attributes.defense - playerA.attributes.defense);
+      const topDefensivePlayers = [...players].sort((playerA, playerB) => {
+        const defenseA = playerA.attributes && 'defense' in playerA.attributes ? playerA.attributes.defense : 0;
+        const defenseB = playerB.attributes && 'defense' in playerB.attributes ? playerB.attributes.defense : 0;
+        return defenseB - defenseA;
+      });
 
       for(let i=1; i <= 3; i++) {
 
@@ -221,10 +201,6 @@ export class Team {
 
     return lines$.asObservable();
 
-=======
-  getRoster(id: string|number): Promise<Player[]> {
-    return this.dbService.getRoster(id || this.id);
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
   }
 
 }

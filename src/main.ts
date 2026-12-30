@@ -1,11 +1,4 @@
-<<<<<<< HEAD
-import { enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-
-import { AppModule } from './app/app.module';
-=======
 import { enableProdMode, importProvidersFrom } from '@angular/core';
->>>>>>> 494e28c7 (Updates)
 import { environment } from './environments/environment';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { httpInterceptor } from './app/interceptors/http.interceptor';
@@ -20,9 +13,6 @@ if (environment.production) {
   enableProdMode();
 }
 
-<<<<<<< HEAD
-platformBrowserDynamic().bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()], })
-=======
 bootstrapApplication(AppComponent, {
     providers: [
         importProvidersFrom(
@@ -38,5 +28,4 @@ bootstrapApplication(AppComponent, {
         })
     ]
 })
->>>>>>> 494e28c7 (Updates)
   .catch(err => console.error(err));

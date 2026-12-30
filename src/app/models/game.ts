@@ -2,7 +2,6 @@ import { combineLatestAll, concatAll, forkJoin, map, Observable, of, Subject, sw
 import { GameStats } from './game-stats';
 import { Team } from './team';
 
-<<<<<<< HEAD
 const events = [
   {type: 'shot', probability: 0.6},
   {type: 'goal', probability: 0.25},
@@ -18,24 +17,6 @@ export class Game {
   stats: GameStats;
   currentPeriod: number = 1;
   timeRemaining: number = 1200; //20 Minutes in Seconds
-=======
-export class GameStats {
-  shots: number = 0;
-  goals: number = 0;
-  powerPlays: number = 0;
-  penaltyMinutes: number = 0;
-  hits: number = 0;
-  blocks: number = 0;
-  faceoffs: number = 0;
-}
-
-export class Game {
-  
-  date: Date = new Date();
-  homeTeam: Team;
-  awayTeam: Team;
-  stats: GameStats = new GameStats();
->>>>>>> 81ba187c (Updates)
 
   constructor(homeTeam: Team, awayTeam: Team) {
     this.homeTeam = homeTeam;
@@ -120,13 +101,15 @@ export class Game {
       attackingTeam.gameStats.shots++;
 
       // Chance to be on goal based on shooting rating
-      if (Math.random() < attackingPlayer.attributes.shooting / 100) {
+      const shootingAttributes = attackingPlayer.attributes;
+      if (shootingAttributes && 'shooting' in shootingAttributes && 'offense' in shootingAttributes &&
+          Math.random() < shootingAttributes.shooting / 100) {
 
         //TODO: Track goal assists
         //const assister = attackingTeam.players[Math.floor(Math.random() * attackingTeam.players.length)];
 
         // Chance to score based on shooting and offense ratings
-        if (Math.random() < (attackingPlayer.attributes.shooting + attackingPlayer.attributes.offense) / 200) {
+        if (Math.random() < (shootingAttributes.shooting + shootingAttributes.offense) / 200) {
 
           attackingPlayer.gameStats.goals++;
           attackingPlayer.gameStats.points++;

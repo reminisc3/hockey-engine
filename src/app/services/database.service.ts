@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http'
-import { Observable, Subject, combineLatest, of, combineLatestAll, from } from 'rxjs';
+import { Observable, Subject, combineLatest, of, from } from 'rxjs';
 import { concatAll, map, take } from 'rxjs/operators';
 import { liveQuery } from 'dexie';
 import "dexie-export-import";
@@ -129,18 +129,15 @@ export class DatabaseService {
         
       }));
 
-<<<<<<< HEAD
-      players$.subscribe(() => {
-=======
-      players$.pipe(combineLatestAll()).subscribe(result => {
-
->>>>>>> 81ba187c (Updates)
+      players$.subscribe({
+        complete: () => {
         console.warn('Processing complete');
-        console.debug(result);
+        console.debug(players);
 
         this.db.players.bulkPut(players).then(result => {
           dbSubject.next(players); 
         });
+        }
       });
 
     });

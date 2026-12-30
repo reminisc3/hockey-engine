@@ -4,43 +4,8 @@
 @use '@angular/material' as mat;
 @use './app/components/home/home.component-theme' as home;
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-@include mat.elevation-classes();
-@include mat.app-background();
-
-$dark-theme: mat.m2-define-dark-theme((
- color: (
-   primary: mat.m2-define-palette(mat.$m2-deep-purple-palette),
-   accent: mat.m2-define-palette(mat.$m2-lime-palette)
- ),
-  // Only include `typography` and `density` in the default dark theme.
-  typography: mat.m2-define-typography-config(),
-  density: 0
-));
-
-// Define a light theme
-$light-theme: mat.m2-define-light-theme((
- color: (
-   primary: mat.m2-define-palette(mat.$m2-deep-purple-palette),
-   accent: mat.m2-define-palette(mat.$m2-lime-palette),
- ),
-));
-
-// Apply the dark theme by default
-//@include mat.core-theme($dark-theme);
-@include mat.all-component-themes($dark-theme);
-
-// Apply the light theme only when the user prefers light themes.
-@media (prefers-color-scheme: light) {
- @include mat.elevation-classes();
- @include mat.app-background();
- @include mat.all-component-colors($light-theme);
-=======
-=======
 @include mat.elevation-classes();
 
->>>>>>> a4d488e7 (Refactor code structure for improved readability and maintainability)
 html {
   color-scheme: light dark;
   @include mat.theme((
@@ -48,7 +13,6 @@ html {
     typography: Roboto,
     density: 0
   ));
->>>>>>> 81ba187c (Updates)
 }
 
 html,body {

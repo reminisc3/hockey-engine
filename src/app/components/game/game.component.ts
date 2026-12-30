@@ -1,11 +1,10 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Team } from '../../models/team';
 import { DatabaseService } from '../../services/database.service';
 import { FlexModule } from 'ngx-flexible-layout/flex';
 import { FormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatSelect } from '@angular/material/select';
-
 import { MatOption } from '@angular/material/core';
 import { MatButton } from '@angular/material/button';
 
@@ -13,15 +12,8 @@ import { MatButton } from '@angular/material/button';
     selector: 'app-game',
     templateUrl: './game.component.html',
     styleUrls: ['./game.component.scss'],
-<<<<<<< HEAD
-<<<<<<< HEAD
-    changeDetection: ChangeDetectionStrategy.Eager,
-=======
->>>>>>> 356a680d (Update packages)
-    standalone: false
-=======
-    imports: [FlexModule, FormsModule, MatFormField, MatLabel, MatSelect, NgFor, MatOption, MatButton]
->>>>>>> 494e28c7 (Updates)
+    standalone: true,
+    imports: [FlexModule, FormsModule, MatFormField, MatLabel, MatSelect, MatOption, MatButton]
 })
 export class GameComponent implements OnInit {
 
