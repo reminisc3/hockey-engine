@@ -13,16 +13,41 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * Proxy NHL API requests server-side (following redirects) to avoid CORS issues.
  */
+function createNhlProxy(targetBase: string): express.RequestHandler {
+  return async (req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.status(405).json({ error: 'Method not allowed' });
+      return;
+    }
+
+    const targetUrl = `${targetBase}${req.url}`;
+    try {
+      const upstream = await fetch(targetUrl, {
+        method: req.method,
+        redirect: 'follow',
+        headers: {
+          accept: req.get('accept') ?? 'application/json',
+        },
+      });
+
+      const contentType = upstream.headers.get('content-type');
+      if (contentType) {
+        res.setHeader('content-type', contentType);
+      }
+
+      const body = await upstream.arrayBuffer();
+      res.status(upstream.status).send(Buffer.from(body));
+    } catch (error) {
+      console.error(`NHL proxy error for ${targetUrl}:`, error);
+      res.status(502).json({ error: 'Upstream NHL API request failed' });
+    }
+  };
+}
+
+app.use('/api-web/nhl', createNhlProxy('https://api-web.nhle.com/v1'));
+app.use('/api/nhl', createNhlProxy('https://api.nhle.com'));
 
 /**
  * Serve static files from /browser

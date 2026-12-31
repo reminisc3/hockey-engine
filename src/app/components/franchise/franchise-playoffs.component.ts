@@ -85,11 +85,11 @@ import { FranchiseService } from '../../services/franchise.service';
         <mat-card class="empty-bracket">
           <div>
             <h3>Playoffs Not Started</h3>
-            <p class="subtitle">Finish the 84-game regular season to seed the top 16 teams, or jump straight to the playoffs.</p>
+            <p class="subtitle">Finish the 84-game regular season to seed the top 16 teams, or advance to the playoffs after simulating the remaining games.</p>
           </div>
           <button mat-stroked-button color="primary" (click)="beginPlayoffs.emit()" [disabled]="simming">
-            <mat-icon>emoji_events</mat-icon>
-            Start Playoffs Now
+            <mat-icon>fast_forward</mat-icon>
+            Sim Season &amp; Start Playoffs
           </button>
         </mat-card>
       }

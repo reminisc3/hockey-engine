@@ -71,6 +71,117 @@
   font-weight: 600;
 }
 
+.stage-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container);
+  border: 1px solid var(--mat-sys-outline-variant);
+  overflow-x: auto;
+}
+
+.stage-step {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--mat-sys-surface-container-highest);
+  }
+
+  &.active {
+    background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent);
+    border-color: var(--mat-sys-primary);
+
+    .step-circle {
+      background: var(--mat-sys-primary);
+      color: var(--mat-sys-on-primary);
+    }
+    .step-label {
+      color: var(--mat-sys-primary);
+    }
+  }
+
+  &.completed {
+    opacity: 0.78;
+    cursor: default;
+
+    .step-circle {
+      background: color-mix(in srgb, #16a34a 20%, transparent);
+      color: #16a34a;
+    }
+  }
+
+  &.future {
+    opacity: 0.88;
+    &:hover:not(:disabled) {
+      border-color: var(--mat-sys-outline);
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface-variant);
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.step-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.step-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.step-sub {
+  font-size: 0.7rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.step-connector {
+  flex: 1;
+  min-width: 18px;
+  height: 2px;
+  background: var(--mat-sys-outline-variant);
+  border-radius: 2px;
+
+  &.done {
+    background: #16a34a;
+  }
+}
+
 .kpi-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));

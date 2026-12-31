@@ -49,6 +49,37 @@
       </div>
     }
 
+    <!-- Stage Indicator Stepper -->
+    <div class="stage-stepper" role="navigation" aria-label="Franchise season stages">
+      @for (stage of stages; track stage.key; let i = $index) {
+        <button
+          type="button"
+          class="stage-step"
+          [class.active]="i === currentStageIndex"
+          [class.completed]="i < currentStageIndex"
+          [class.future]="i > currentStageIndex"
+          [disabled]="busy || i < currentStageIndex"
+          (click)="onStageClick(stage.key)"
+          [title]="i > currentStageIndex ? 'Click to simulate previous stage(s) and advance to ' + stage.label : stage.label"
+        >
+          <span class="step-circle">
+            @if (i < currentStageIndex) {
+              <mat-icon>check</mat-icon>
+            } @else {
+              <mat-icon>{{ stage.icon }}</mat-icon>
+            }
+          </span>
+          <span class="step-text">
+            <span class="step-label">{{ stage.label }}</span>
+            <span class="step-sub">{{ stage.subtitle }}</span>
+          </span>
+        </button>
+        @if (i < stages.length - 1) {
+          <span class="step-connector" [class.done]="i < currentStageIndex"></span>
+        }
+      }
+    </div>
+
     <div class="kpi-row">
       <mat-card class="kpi">
         <span class="kpi-val">{{ f.record.wins }}-{{ f.record.losses }}-{{ f.record.otLosses }}</span>

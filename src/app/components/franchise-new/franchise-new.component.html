@@ -1,0 +1,176 @@
+<div class="new-franchise-page">
+  <div class="page-header">
+    <div>
+      <a mat-button routerLink="/franchise" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Franchises
+      </a>
+      <h1 class="mat-headline-5">Create New Franchise</h1>
+      <p class="subtitle">Choose your team and configure your dynasty rules before dropping the puck.</p>
+    </div>
+  </div>
+
+  <form class="form-layout" (ngSubmit)="createFranchise()">
+    <!-- Team & Identity -->
+    <mat-card class="section-card">
+      <div class="section-title">
+        <mat-icon>shield</mat-icon>
+        <div>
+          <h2>Franchise Identity</h2>
+          <p>Select your organization and starting point.</p>
+        </div>
+      </div>
+
+      <div class="fields-grid">
+        <mat-form-field appearance="outline" class="full-span">
+          <mat-label>Franchise Name</mat-label>
+          <input
+            matInput
+            [(ngModel)]="franchiseName"
+            name="franchiseName"
+            placeholder="e.g. Broad Street Revival"
+            maxlength="60"
+          />
+          <mat-hint>Leave blank to auto-name after your team.</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-span">
+          <mat-label>Select Team</mat-label>
+          <mat-select [(ngModel)]="selectedTeamId" name="selectedTeamId" required>
+            @for (team of teams; track team.id) {
+              <mat-option [value]="team.id">
+                {{ team.triCode }} &mdash; {{ team.fullName }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Starting Stage</mat-label>
+          <mat-select [(ngModel)]="startPhase" name="startPhase">
+            <mat-option value="preseason">Preseason (6 warmup games)</mat-option>
+            <mat-option value="regular">Regular Season (84 games)</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>AI / Gameplay Difficulty</mat-label>
+          <mat-select [(ngModel)]="difficulty" name="difficulty">
+            <mat-option value="rookie">Rookie</mat-option>
+            <mat-option value="pro">Pro</mat-option>
+            <mat-option value="all-star">All-Star</mat-option>
+            <mat-option value="superstar">Superstar</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card>
+
+    <!-- Franchise Settings -->
+    <mat-card class="section-card">
+      <div class="section-title">
+        <mat-icon>tune</mat-icon>
+        <div>
+          <h2>Franchise Settings</h2>
+          <p>Customize trade logic, simulation engine scoring, salary cap, and league rules.</p>
+        </div>
+      </div>
+
+      <div class="fields-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Trade Difficulty</mat-label>
+          <mat-select [(ngModel)]="tradeDifficulty" name="tradeDifficulty">
+            <mat-option value="easy">Easy (Lenient AI value checks)</mat-option>
+            <mat-option value="normal">Normal (Balanced NHL realism)</mat-option>
+            <mat-option value="hard">Hard (Strict AI value demands)</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Sim Engine Scoring</mat-label>
+          <mat-select [(ngModel)]="simScoring" name="simScoring">
+            <mat-option value="low">Low (Tight checking, ~5.1 G/game)</mat-option>
+            <mat-option value="normal">Normal (Modern NHL, ~6.0 G/game)</mat-option>
+            <mat-option value="high">High (Run-and-gun, ~7.1 G/game)</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>NHL Draft Length</mat-label>
+          <mat-select [(ngModel)]="draftRounds" name="draftRounds">
+            <mat-option [value]="1">1 Round (32 prospects)</mat-option>
+            <mat-option [value]="2">2 Rounds (64 prospects)</mat-option>
+            <mat-option [value]="3">3 Rounds (96 prospects)</mat-option>
+            <mat-option [value]="5">5 Rounds (160 prospects)</mat-option>
+            <mat-option [value]="7">7 Rounds (224 prospects)</mat-option>
+          </mat-select>
+          <mat-hint>The draft takes place every offseason on June 25–26.</mat-hint>
+        </mat-form-field>
+
+        @if (salaryCapEnabled) {
+          <mat-form-field appearance="outline">
+            <mat-label>Salary Cap Ceiling ($M)</mat-label>
+            <input
+              matInput
+              type="number"
+              [(ngModel)]="salaryCapMillions"
+              name="salaryCapMillions"
+              min="50"
+              max="200"
+              step="0.5"
+            />
+            <mat-hint>NHL default: $95.5M</mat-hint>
+          </mat-form-field>
+        }
+      </div>
+
+      <mat-divider class="divider"></mat-divider>
+
+      <div class="toggles-list">
+        <div class="toggle-row">
+          <div>
+            <strong>Salary Cap</strong>
+            <p>Enforce salary cap limits on trades and free agent signings.</p>
+          </div>
+          <mat-slide-toggle [(ngModel)]="salaryCapEnabled" name="salaryCapEnabled" color="primary"></mat-slide-toggle>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Injuries</strong>
+            <p>Allow realistic player injuries during simulated seasons.</p>
+          </div>
+          <mat-slide-toggle [(ngModel)]="injuriesEnabled" name="injuriesEnabled" color="primary"></mat-slide-toggle>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>AI Auto-Sign Free Agents</strong>
+            <p>Let CPU teams actively pursue and sign unsigned free agents in the offseason.</p>
+          </div>
+          <mat-slide-toggle [(ngModel)]="autoSignFreeAgents" name="autoSignFreeAgents" color="primary"></mat-slide-toggle>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Summary & Launch -->
+    <div class="submit-bar">
+      <div class="summary-chips">
+        @if (selectedTeam; as t) {
+          <span class="chip"><strong>{{ t.triCode }}</strong> {{ t.fullName }}</span>
+        }
+        <span class="chip">{{ difficulty | titlecase }}</span>
+        <span class="chip">Trade: {{ tradeDifficulty | titlecase }}</span>
+        <span class="chip">Scoring: {{ simScoring | titlecase }}</span>
+        <span class="chip">Cap: {{ salaryCapEnabled ? ('$' + salaryCapMillions + 'M') : 'Off' }}</span>
+      </div>
+
+      <div class="submit-actions">
+        <a mat-stroked-button routerLink="/franchise">Cancel</a>
+        <button mat-flat-button color="primary" type="submit" [disabled]="!selectedTeamId || creating">
+          <mat-icon>rocket_launch</mat-icon>
+          {{ creating ? 'Creating...' : 'Launch Franchise' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

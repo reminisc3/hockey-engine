@@ -1,23 +1,26 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { Franchise, ScheduledGame, ScheduleViewMode } from '../../models/models';
+import { FranchiseService } from '../../services/franchise.service';
 
 interface CalendarDay {
   dateStr: string;
   dayNum: number;
   inMonth: boolean;
   games: ScheduledGame[];
+  draftLabel?: string;
 }
 
 @Component({
   selector: 'app-franchise-schedule',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatButtonToggleModule, MatCardModule, MatIcon],
+  imports: [CommonModule, FormsModule, RouterLink, MatButtonModule, MatButtonToggleModule, MatCardModule, MatIcon],
   template: `
     <div class="schedule-toolbar">
       <div class="toolbar-left">
@@ -55,31 +58,34 @@ interface CalendarDay {
             <div class="board-grid">
               @for (g of group.games; track g.id) {
                 <mat-card class="game-tile" [class.played]="g.played" [class.won]="g.played && g.winnerTriCode === franchise.teamTriCode" [class.lost]="g.played && g.winnerTriCode !== franchise.teamTriCode" [class.preseason]="g.phase === 'preseason'">
-                  <div class="tile-top">
-                    <span class="phase-pill" [class.pre]="g.phase === 'preseason'">
-                      {{ g.phase === 'preseason' ? 'PRE' : 'REG' }} #{{ g.gameNumber }}
-                    </span>
-                    <span class="date-text">{{ formatShortDate(g.date) }}</span>
-                  </div>
+                  <a class="tile-link" [routerLink]="['/franchise', franchise.id, 'game', g.id]" title="View matchup preview">
+                    <div class="tile-top">
+                      <span class="phase-pill" [class.pre]="g.phase === 'preseason'">
+                        {{ g.phase === 'preseason' ? 'PRE' : 'REG' }} #{{ g.gameNumber }}
+                      </span>
+                      <span class="date-text">{{ formatShortDate(g.date) }}</span>
+                    </div>
 
-                  <div class="tile-matchup">
-                    <span class="loc-tag">{{ g.homeTriCode === franchise.teamTriCode ? 'vs' : '@' }}</span>
-                    <strong class="opp-code">{{ g.homeTriCode === franchise.teamTriCode ? g.awayTriCode : g.homeTriCode }}</strong>
-                    <span class="home-away">{{ g.homeTriCode === franchise.teamTriCode ? 'HOME' : 'AWAY' }}</span>
-                  </div>
+                    <div class="tile-matchup">
+                      <span class="loc-tag">{{ g.homeTriCode === franchise.teamTriCode ? 'vs' : '@' }}</span>
+                      <strong class="opp-code">{{ g.homeTriCode === franchise.teamTriCode ? g.awayTriCode : g.homeTriCode }}</strong>
+                      <span class="home-away">{{ g.homeTriCode === franchise.teamTriCode ? 'HOME' : 'AWAY' }}</span>
+                    </div>
+                  </a>
 
                   <div class="tile-bottom">
                     @if (g.played) {
-                      <span class="result-badge" [class.win]="g.winnerTriCode === franchise.teamTriCode">
+                      <a class="result-badge" [class.win]="g.winnerTriCode === franchise.teamTriCode" [routerLink]="['/franchise', franchise.id, 'game', g.id]">
                         {{ getResultLabel(g) }}
                         {{ g.homeTriCode === franchise.teamTriCode ? g.homeGoals + '-' + g.awayGoals : g.awayGoals + '-' + g.homeGoals }}
                         @if (g.wentToShootout) { (SO) } @else if (g.wentToOvertime) { (OT) }
-                      </span>
+                      </a>
                     } @else {
                       <button mat-button color="primary" class="sim-mini" (click)="simGame.emit(g)" [disabled]="simming">
                         <mat-icon>play_arrow</mat-icon>
                         Sim
                       </button>
+                      <a mat-button class="preview-mini" [routerLink]="['/franchise', franchise.id, 'game', g.id]">Preview</a>
                     }
                   </div>
                 </mat-card>
@@ -110,17 +116,18 @@ interface CalendarDay {
 
         <div class="cal-grid">
           @for (day of calendarDays; track day.dateStr) {
-            <div class="cal-cell" [class.out-month]="!day.inMonth" [class.has-game]="day.games.length > 0">
+            <div class="cal-cell" [class.out-month]="!day.inMonth" [class.has-game]="day.games.length > 0" [class.draft-day]="!!day.draftLabel">
               <span class="day-num">{{ day.dayNum }}</span>
+              @if (day.draftLabel) {
+                <span class="cal-draft-pill">{{ day.draftLabel }}</span>
+              }
               @for (g of day.games; track g.id) {
-                <button
-                  type="button"
+                <a
                   class="cal-game-pill"
                   [class.pre]="g.phase === 'preseason'"
                   [class.won]="g.played && g.winnerTriCode === franchise.teamTriCode"
                   [class.lost]="g.played && g.winnerTriCode !== franchise.teamTriCode"
-                  (click)="!g.played && !simming && simGame.emit(g)"
-                  [disabled]="g.played || simming"
+                  [routerLink]="['/franchise', franchise.id, 'game', g.id]"
                 >
                   <span class="cg-opp">{{ g.homeTriCode === franchise.teamTriCode ? 'vs ' + g.awayTriCode : '@ ' + g.homeTriCode }}</span>
                   @if (g.played) {
@@ -128,9 +135,9 @@ interface CalendarDay {
                       {{ getResultLabel(g) }} {{ g.homeTriCode === franchise.teamTriCode ? g.homeGoals + '-' + g.awayGoals : g.awayGoals + '-' + g.homeGoals }}
                     </span>
                   } @else {
-                    <span class="cg-res pending">Sim</span>
+                    <span class="cg-res pending">Preview</span>
                   }
-                </button>
+                </a>
               }
             </div>
           }
@@ -214,23 +221,50 @@ interface CalendarDay {
       font-weight: 600;
       color: var(--mat-sys-on-surface-variant);
     }
+    .tile-link {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      &:hover .opp-code { color: var(--mat-sys-primary); }
+    }
     .tile-bottom {
       min-height: 28px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 0.2rem;
     }
-    .sim-mini {
-      padding: 0 0.5rem;
+    .sim-mini, .preview-mini {
+      padding: 0 0.45rem;
+      min-width: 0;
       height: 26px;
       line-height: 26px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
     }
     .result-badge {
       font-size: 0.78rem;
       font-weight: 700;
       color: #dc2626;
+      text-decoration: none;
     }
     .result-badge.win { color: #16a34a; }
+    .cal-cell.draft-day {
+      border-color: #8b5cf6;
+      background: color-mix(in srgb, #8b5cf6 12%, var(--mat-sys-surface-container));
+    }
+    .cal-draft-pill {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.15rem 0.3rem;
+      border-radius: 4px;
+      background: color-mix(in srgb, #8b5cf6 24%, transparent);
+      color: #6d28d9;
+    }
+    .cal-game-pill {
+      text-decoration: none;
+    }
     .calendar-card { padding: 1rem; }
     .cal-header {
       display: flex;
@@ -315,6 +349,8 @@ export class FranchiseScheduleComponent implements OnChanges {
   calMonth = 9; // October
   private initializedMonth = false;
 
+  constructor(private franchiseService: FranchiseService) {}
+
   ngOnChanges(): void {
     if (this.franchise?.scheduleViewMode) {
       this.viewMode = this.franchise.scheduleViewMode;
@@ -386,16 +422,21 @@ export class FranchiseScheduleComponent implements OnChanges {
       gamesByDate.get(g.date)!.push(g);
     }
 
+    const draftDates = this.franchise ? this.franchiseService.getDraftDates(this.franchise) : undefined;
     const days: CalendarDay[] = [];
     for (let i = 0; i < 42; i++) {
       const d = new Date(start);
       d.setUTCDate(start.getUTCDate() + i);
       const dateStr = d.toISOString().slice(0, 10);
+      let draftLabel: string | undefined;
+      if (draftDates && dateStr === draftDates.day1) draftLabel = 'NHL Draft: Rd 1';
+      else if (draftDates && dateStr === draftDates.day2) draftLabel = 'NHL Draft: Rds 2+';
       days.push({
         dateStr,
         dayNum: d.getUTCDate(),
         inMonth: d.getUTCMonth() === this.calMonth,
-        games: gamesByDate.get(dateStr) || []
+        games: gamesByDate.get(dateStr) || [],
+        draftLabel
       });
     }
     return days;

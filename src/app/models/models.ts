@@ -16,8 +16,10 @@ export {
   ScheduledGame,
   ScheduleViewMode,
   SeasonPhase,
+  SimScoringSetting,
   StanleyCupWinner,
   TradeAsset,
+  TradeDifficulty,
   TradeRecord
 } from './franchise';
 export { Game } from './game';

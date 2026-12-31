@@ -124,8 +124,10 @@ export class GameService {
     homeRoster: Player[],
     awayTeam: Team,
     awayRoster: Player[],
-    franchiseId?: number
+    franchiseId?: number,
+    scoringLevel: 'low' | 'normal' | 'high' = 'normal'
   ): SimulatedGame {
+    const scoringMult = scoringLevel === 'low' ? 0.85 : scoringLevel === 'high' ? 1.18 : 1.0;
     const homeRatings = this.computeTeamRatings(homeRoster);
     const awayRatings = this.computeTeamRatings(awayRoster);
 
@@ -296,7 +298,7 @@ export class GameService {
       // Realistic NHL shooting percentage (~9.5% base, adjusted by shooter vs goalie & PP)
       const shotSkill = (this.getSkaterAttr(shooter, 'shooting') + this.getSkaterAttr(shooter, 'offense')) / 2;
       const skillDelta = (shotSkill - defGoalieRating) * 0.0022;
-      let goalChance = 0.095 + skillDelta;
+      let goalChance = (0.095 + skillDelta) * scoringMult;
       if (onPowerPlay) goalChance += 0.055;
       if (shortHanded) goalChance -= 0.025;
       if (isOT) goalChance += 0.04;

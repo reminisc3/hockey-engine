@@ -43,11 +43,33 @@ import { FranchiseService } from '../../services/franchise.service';
 
       @if (subTab === 'draft') {
         <mat-card class="panel">
+          @if (!isDraftOpen) {
+            <div class="draft-locked-banner">
+              <mat-icon>event</mat-icon>
+              <div>
+                <strong>NHL Entry Draft is locked until the Offseason</strong>
+                <p>
+                  Scheduled for <strong>{{ draftDates.label }}</strong> (Day 1: Round 1 on June 25 &bull; Day 2: Rounds 2–{{ franchise.draftRounds || 3 }} on June 26).
+                  Finish the regular season and Stanley Cup Playoffs to open the draft.
+                </p>
+              </div>
+              <span class="date-chip">June 25–26, {{ draftDates.year }}</span>
+            </div>
+          }
+
           <div class="panel-head">
             <div>
-              <h3>NHL Entry Draft &bull; {{ franchiseService.formatSeasonLabel(franchise.season) }}</h3>
+              <div class="draft-title-row">
+                <h3>NHL Entry Draft &bull; {{ draftDates.year }}</h3>
+                <span class="date-pill">
+                  <mat-icon>calendar_today</mat-icon>
+                  {{ isDraftOpen ? currentDraftDay.dateLabel + ' (' + currentDraftDay.roundsLabel + ')' : draftDates.label }}
+                </span>
+              </div>
               <p class="subtitle">
-                @if (franchise.draftCompleted) {
+                @if (!isDraftOpen) {
+                  Previewing upcoming prospect class. Drafting unlocks in the Offseason on June 25–26, {{ draftDates.year }}.
+                } @else if (franchise.draftCompleted) {
                   Draft Complete! {{ (franchise.draftLog || []).length }} players selected.
                 } @else if (onTheClock) {
                   Pick #{{ (franchise.draftPickIndex || 0) + 1 }} &mdash;
@@ -59,29 +81,31 @@ import { FranchiseService } from '../../services/franchise.service';
             </div>
 
             <div class="draft-controls">
-              <mat-form-field appearance="outline" class="rounds-field">
-                <mat-label>Rounds</mat-label>
-                <mat-select [(ngModel)]="draftRounds">
-                  <mat-option [value]="1">1 Rd (32)</mat-option>
-                  <mat-option [value]="2">2 Rds (64)</mat-option>
-                  <mat-option [value]="3">3 Rds (96)</mat-option>
-                  <mat-option [value]="5">5 Rds (160)</mat-option>
-                  <mat-option [value]="7">7 Rds (224)</mat-option>
-                </mat-select>
-              </mat-form-field>
+              @if (isDraftOpen) {
+                <mat-form-field appearance="outline" class="rounds-field">
+                  <mat-label>Rounds</mat-label>
+                  <mat-select [(ngModel)]="draftRounds">
+                    <mat-option [value]="1">1 Rd (32)</mat-option>
+                    <mat-option [value]="2">2 Rds (64)</mat-option>
+                    <mat-option [value]="3">3 Rds (96)</mat-option>
+                    <mat-option [value]="5">5 Rds (160)</mat-option>
+                    <mat-option [value]="7">7 Rds (224)</mat-option>
+                  </mat-select>
+                </mat-form-field>
 
-              <button mat-stroked-button (click)="generateDraft.emit(draftRounds)" [disabled]="busy">
-                <mat-icon>casino</mat-icon>
-                Generate Random Players
-              </button>
+                <button mat-stroked-button (click)="generateDraft.emit(draftRounds)" [disabled]="busy">
+                  <mat-icon>casino</mat-icon>
+                  Generate Random Players
+                </button>
 
-              @if (!franchise.draftCompleted) {
-                <button mat-stroked-button (click)="simToUser.emit()" [disabled]="busy || onTheClock === franchise.teamTriCode">
-                  Sim to My Pick
-                </button>
-                <button mat-flat-button color="primary" (click)="simRest.emit()" [disabled]="busy">
-                  Sim Draft
-                </button>
+                @if (!franchise.draftCompleted) {
+                  <button mat-stroked-button (click)="simToUser.emit()" [disabled]="busy || onTheClock === franchise.teamTriCode">
+                    Sim to My Pick
+                  </button>
+                  <button mat-flat-button color="primary" (click)="simRest.emit()" [disabled]="busy">
+                    Sim Draft
+                  </button>
+                }
               }
             </div>
           </div>
@@ -136,9 +160,9 @@ import { FranchiseService } from '../../services/franchise.service';
                             color="primary"
                             class="tiny-btn"
                             (click)="draftPlayer.emit(p.id)"
-                            [disabled]="busy || franchise.draftCompleted"
+                            [disabled]="busy || franchise.draftCompleted || !isDraftOpen"
                           >
-                            Draft
+                            {{ isDraftOpen ? 'Draft' : 'Locked' }}
                           </button>
                         </td>
                       </tr>
@@ -309,6 +333,46 @@ import { FranchiseService } from '../../services/franchise.service';
       background: var(--mat-sys-surface-container-highest);
     }
     .tiny-btn { height: 26px; line-height: 26px; font-size: 0.74rem; padding: 0 0.55rem; min-width: 0; }
+    .draft-locked-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      background: color-mix(in srgb, #f59e0b 15%, transparent);
+      border: 1px solid color-mix(in srgb, #f59e0b 55%, transparent);
+      mat-icon { color: #d97706; }
+      strong { display: block; font-size: 0.92rem; }
+      p { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--mat-sys-on-surface-variant); }
+      .date-chip {
+        margin-left: auto;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.3rem 0.65rem;
+        border-radius: 99px;
+        background: var(--mat-sys-surface-container-highest);
+      }
+    }
+    .draft-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 99px;
+      background: var(--mat-sys-primary-container);
+      color: var(--mat-sys-on-primary-container);
+      mat-icon { font-size: 14px; width: 14px; height: 14px; }
+    }
     .sign-box {
       padding: 0.75rem;
       border-radius: 8px;
@@ -348,6 +412,18 @@ export class FranchiseOffseasonComponent {
 
   get onTheClock(): string | undefined {
     return this.franchiseService.getCurrentDraftTeam(this.franchise);
+  }
+
+  get isDraftOpen(): boolean {
+    return this.franchiseService.isDraftAvailable(this.franchise);
+  }
+
+  get draftDates() {
+    return this.franchiseService.getDraftDates(this.franchise);
+  }
+
+  get currentDraftDay() {
+    return this.franchiseService.getCurrentDraftDay(this.franchise);
   }
 
   get availableProspects(): DraftProspect[] {

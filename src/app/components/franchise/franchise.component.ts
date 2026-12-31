@@ -5,6 +5,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
 import { DatabaseService } from '../../services/database.service';
 import { FranchiseService, TeamCapSummary } from '../../services/franchise.service';
 import {
@@ -13,9 +15,11 @@ import {
   Player,
   ScheduledGame,
   ScheduleViewMode,
+  SeasonPhase,
   SimulatedGame,
   Team
 } from '../../models/models';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { FranchiseScheduleComponent } from './franchise-schedule.component';
 import { FranchisePlayoffsComponent } from './franchise-playoffs.component';
 import { FranchiseContractsComponent } from './franchise-contracts.component';
@@ -35,6 +39,7 @@ import { FranchiseStatsComponent } from './franchise-stats.component';
     MatButtonModule,
     MatIcon,
     MatTabsModule,
+    MatDialogModule,
     FranchiseScheduleComponent,
     FranchisePlayoffsComponent,
     FranchiseContractsComponent,
@@ -63,7 +68,15 @@ export class FranchiseComponent implements OnInit {
   tradeMessage = '';
   faMessage = '';
 
+  readonly stages: { key: SeasonPhase; label: string; subtitle: string; icon: string }[] = [
+    { key: 'preseason', label: 'Preseason', subtitle: '6 warmup games', icon: 'fitness_center' },
+    { key: 'regular', label: 'Regular Season', subtitle: '84 games', icon: 'sports_hockey' },
+    { key: 'playoffs', label: 'Playoffs', subtitle: 'Stanley Cup', icon: 'emoji_events' },
+    { key: 'offseason', label: 'Offseason', subtitle: 'Draft (Jun 25–26) & FA', icon: 'event_available' }
+  ];
+
   private cdr = inject(ChangeDetectorRef);
+  private dialog = inject(MatDialog);
 
   constructor(
     private route: ActivatedRoute,
@@ -136,6 +149,102 @@ export class FranchiseComponent implements OnInit {
     }
   }
 
+  get currentStageIndex(): number {
+    const idx = this.stages.findIndex(s => s.key === (this.franchise?.phase || 'regular'));
+    return idx >= 0 ? idx : 0;
+  }
+
+  get draftDateLabel(): string {
+    return this.franchise ? this.franchiseService.getDraftDates(this.franchise).label : '';
+  }
+
+  private async confirmAction(
+    title: string,
+    message: string,
+    confirmText: string,
+    details?: string[],
+    icon = 'fast_forward'
+  ): Promise<boolean> {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: { title, message, details, confirmText, cancelText: 'Cancel', confirmColor: 'primary', icon }
+    });
+    return !!(await firstValueFrom(ref.afterClosed()));
+  }
+
+  private buildAdvanceDetails(target: SeasonPhase): string[] {
+    if (!this.franchise) return [];
+    const current = this.franchise.phase || 'regular';
+    const order: SeasonPhase[] = ['preseason', 'regular', 'playoffs', 'offseason'];
+    const curIdx = order.indexOf(current);
+    const tgtIdx = order.indexOf(target);
+    const details: string[] = [];
+
+    const remPre = (this.franchise.schedule || []).filter(g => g.phase === 'preseason' && !g.played).length;
+    const remReg = (this.franchise.schedule || []).filter(g => g.phase === 'regular' && !g.played).length;
+
+    if (curIdx <= 0 && tgtIdx >= 1 && remPre > 0) {
+      details.push(`Simulate remaining ${remPre} preseason game${remPre === 1 ? '' : 's'}`);
+    }
+    if (curIdx <= 1 && tgtIdx >= 2 && remReg > 0) {
+      details.push(`Simulate remaining ${remReg} regular season game${remReg === 1 ? '' : 's'} and finalize standings`);
+    }
+    if (tgtIdx === 2) {
+      details.push('Seed the top 16 teams into the Stanley Cup Playoffs bracket');
+    }
+    if (curIdx <= 2 && tgtIdx >= 3) {
+      if (!this.franchise.playoffs?.championTriCode) {
+        details.push('Simulate remaining Stanley Cup Playoff rounds to crown a champion');
+      }
+      details.push(`Advance to Offseason (NHL Draft opens ${this.draftDateLabel})`);
+    }
+    return details;
+  }
+
+  async onStageClick(target: SeasonPhase): Promise<void> {
+    if (!this.franchise || this.busy) return;
+    const order: SeasonPhase[] = ['preseason', 'regular', 'playoffs', 'offseason'];
+    const current = this.franchise.phase || 'regular';
+    const curIdx = order.indexOf(current);
+    const tgtIdx = order.indexOf(target);
+
+    if (tgtIdx === curIdx) {
+      if (target === 'playoffs') this.selectedTab = 2;
+      else if (target === 'offseason') this.selectedTab = 5;
+      else this.selectedTab = 1;
+      return;
+    }
+
+    if (tgtIdx < curIdx) {
+      return; // Cannot move backwards to an already completed stage
+    }
+
+    const stageName = this.stages[tgtIdx]?.label || target;
+    const details = this.buildAdvanceDetails(target);
+    const confirmed = await this.confirmAction(
+      `Advance to ${stageName}?`,
+      `Advancing straight to ${stageName} will simulate any remaining games from the previous stage(s) first.`,
+      `Sim & Enter ${stageName}`,
+      details
+    );
+    if (!confirmed) return;
+
+    this.busy = true;
+    try {
+      const result = await this.franchiseService.advanceToPhase(this.franchise, target, this.teams, this.allPlayers);
+      this.games = await this.db.getGames(this.franchise.id);
+      if (target === 'playoffs') this.selectedTab = 2;
+      else if (target === 'offseason') this.selectedTab = 5;
+      else this.selectedTab = 1;
+
+      const gamesNote = result.simulatedGames > 0 ? `Simulated ${result.simulatedGames} game${result.simulatedGames === 1 ? '' : 's'}. ` : '';
+      this.setToast(`${gamesNote}Now in ${this.phaseLabel}!`);
+      this.refreshDerived();
+    } finally {
+      this.busy = false;
+      this.cdr.detectChanges();
+    }
+  }
+
   // --- Sim & Schedule Actions ---
   async simNextGame(): Promise<void> {
     if (!this.franchise || this.busy) return;
@@ -187,16 +296,10 @@ export class FranchiseComponent implements OnInit {
 
   async simPhase(): Promise<void> {
     if (!this.franchise || this.busy) return;
-    this.busy = true;
-    try {
-      const count = await this.franchiseService.simCurrentPhase(this.franchise, this.teams, this.allPlayers);
-      this.games = await this.db.getGames(this.franchise.id);
-      this.setToast(`Simulated ${count} games. Now in ${this.phaseLabel}!`);
-      if (this.franchise.phase === 'playoffs') this.selectedTab = 2;
-      this.refreshDerived();
-    } finally {
-      this.busy = false;
-      this.cdr.detectChanges();
+    if (this.franchise.phase === 'preseason') {
+      await this.onStageClick('regular');
+    } else if (this.franchise.phase === 'regular') {
+      await this.onStageClick('playoffs');
     }
   }
 
@@ -220,15 +323,7 @@ export class FranchiseComponent implements OnInit {
 
   // --- Playoffs Actions ---
   async onBeginPlayoffs(): Promise<void> {
-    if (!this.franchise || this.busy) return;
-    this.busy = true;
-    try {
-      await this.franchiseService.startPlayoffs(this.franchise, this.teams);
-      this.setToast('Stanley Cup Playoffs have begun!');
-    } finally {
-      this.busy = false;
-      this.cdr.detectChanges();
-    }
+    await this.onStageClick('playoffs');
   }
 
   async onSimPlayoffGame(seriesId: string): Promise<void> {
@@ -327,12 +422,16 @@ export class FranchiseComponent implements OnInit {
   // --- Offseason / Draft / FA Actions ---
   async onStartOffseason(): Promise<void> {
     if (!this.franchise || this.busy) return;
+    if (this.franchise.phase !== 'playoffs' || !this.franchise.playoffs?.championTriCode) {
+      await this.onStageClick('offseason');
+      return;
+    }
     this.busy = true;
     try {
       await this.franchiseService.startOffseason(this.franchise, this.teams, this.allPlayers);
       this.selectedTab = 5;
       this.refreshDerived();
-      this.setToast(`Offseason started for ${this.franchiseService.formatSeasonLabel(this.franchise.season)}! Draft class generated.`);
+      this.setToast(`Offseason started for ${this.franchiseService.formatSeasonLabel(this.franchise.season)}! Draft scheduled for ${this.draftDateLabel}.`);
     } finally {
       this.busy = false;
       this.cdr.detectChanges();
@@ -423,6 +522,20 @@ export class FranchiseComponent implements OnInit {
 
   async onStartNewSeason(): Promise<void> {
     if (!this.franchise || this.busy) return;
+    const details: string[] = [];
+    if (!this.franchise.draftCompleted) {
+      details.push('The NHL Draft has not been completed yet.');
+    }
+    details.push('A new preseason (6 games) and 84-game regular season schedule will be generated.');
+    const confirmed = await this.confirmAction(
+      `Start ${this.franchiseService.formatSeasonLabel(this.franchise.season)} Season?`,
+      'Begin the next season and reset standings for a fresh run at the Stanley Cup.',
+      'Start New Season',
+      details,
+      'play_arrow'
+    );
+    if (!confirmed) return;
+
     this.busy = true;
     try {
       await this.franchiseService.startNewSeason(this.franchise, this.teams);

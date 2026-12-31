@@ -1,0 +1,242 @@
+<div class="matchup-page">
+  @if (loading) {
+    <mat-card class="empty-card"><p>Loading matchup preview...</p></mat-card>
+  } @else if (franchise && game) {
+    <div class="top-nav">
+      <a mat-button [routerLink]="['/franchise', franchise.id]">
+        <mat-icon>arrow_back</mat-icon>
+        Back to {{ franchise.name }}
+      </a>
+      <span class="phase-chip" [class.pre]="game.phase === 'preseason'">
+        {{ game.phase === 'preseason' ? 'Preseason' : 'Regular Season' }} &bull; Game #{{ game.gameNumber }}
+      </span>
+    </div>
+
+    <!-- Hero Matchup Scoreboard -->
+    <mat-card class="hero-card">
+      <div class="hero-meta">
+        <span>{{ formatDate(game.date) }}</span>
+        <span class="dot">&bull;</span>
+        <span>{{ homeTeam?.fullName || game.homeTriCode }} Home Ice</span>
+      </div>
+
+      <div class="scoreboard">
+        <div class="team-side away" [class.winner]="game.played && game.winnerTriCode === game.awayTriCode">
+          <span class="loc">AWAY</span>
+          <a class="tri" [routerLink]="['/team', awayTeam?.id || game.awayTriCode]">{{ game.awayTriCode }}</a>
+          <span class="full-name">{{ awayTeam?.fullName || game.awayTriCode }}</span>
+          <span class="rec">{{ formatRecord(awayStanding) }} ({{ awayStanding?.points || 0 }} PTS)</span>
+        </div>
+
+        <div class="center-box">
+          @if (game.played) {
+            <div class="final-score">
+              <span [class.win-num]="game.winnerTriCode === game.awayTriCode">{{ game.awayGoals }}</span>
+              <span class="dash">&ndash;</span>
+              <span [class.win-num]="game.winnerTriCode === game.homeTriCode">{{ game.homeGoals }}</span>
+            </div>
+            <span class="status-tag">FINAL{{ game.wentToShootout ? ' (SO)' : game.wentToOvertime ? ' (OT)' : '' }}</span>
+          } @else {
+            <span class="vs-badge">&#64;</span>
+            <button mat-flat-button color="primary" (click)="simThisGame()" [disabled]="simming">
+              <mat-icon>play_arrow</mat-icon>
+              {{ simming ? 'Simulating...' : 'Sim Game' }}
+            </button>
+          }
+        </div>
+
+        <div class="team-side home" [class.winner]="game.played && game.winnerTriCode === game.homeTriCode">
+          <span class="loc">HOME</span>
+          <a class="tri" [routerLink]="['/team', homeTeam?.id || game.homeTriCode]">{{ game.homeTriCode }}</a>
+          <span class="full-name">{{ homeTeam?.fullName || game.homeTriCode }}</span>
+          <span class="rec">{{ formatRecord(homeStanding) }} ({{ homeStanding?.points || 0 }} PTS)</span>
+        </div>
+      </div>
+
+      <!-- Win Probability Bar -->
+      <div class="prob-section">
+        <div class="prob-labels">
+          <span><strong>{{ game.awayTriCode }}</strong> {{ awayWinProb }}%</span>
+          <span class="prob-title">Projected Win Probability</span>
+          <span>{{ homeWinProb }}% <strong>{{ game.homeTriCode }}</strong></span>
+        </div>
+        <div class="prob-bar">
+          <div class="prob-away" [style.width.%]="awayWinProb"></div>
+          <div class="prob-home" [style.width.%]="homeWinProb"></div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+      <!-- Team Comparison -->
+      <mat-card class="panel">
+        <h3><mat-icon>bar_chart</mat-icon> Team Comparison</h3>
+        <div class="metrics-list">
+          @for (m of comparisonMetrics; track m.label) {
+            <div class="metric-row">
+              <div class="metric-values">
+                <span class="val" [class.adv]="m.advantage === 'away'">{{ m.awayValue }}</span>
+                <span class="lbl">{{ m.label }}</span>
+                <span class="val" [class.adv]="m.advantage === 'home'">{{ m.homeValue }}</span>
+              </div>
+              <div class="compare-track">
+                <div class="bar-away" [class.lead]="m.advantage === 'away'" [style.width.%]="m.awayPct"></div>
+                <div class="bar-home" [class.lead]="m.advantage === 'home'" [style.width.%]="m.homePct"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card>
+
+      <!-- Keys to the Game & Recent Form -->
+      <mat-card class="panel">
+        <h3><mat-icon>insights</mat-icon> Matchup Notes</h3>
+        <ul class="keys-list">
+          @for (k of keysToGame; track k) {
+            <li>{{ k }}</li>
+          }
+        </ul>
+
+        @if (recentForm.length > 0) {
+          <div class="form-section">
+            <h4>{{ franchise.teamTriCode }} Recent Form (Last {{ recentForm.length }})</h4>
+            <div class="form-pills">
+              @for (item of recentForm; track $index) {
+                <span class="form-pill" [class]="item.result.toLowerCase()">
+                  <strong>{{ item.result }}</strong> vs {{ item.label }}
+                </span>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="series-banner">
+          <mat-icon>history</mat-icon>
+          <span>{{ seriesSummary }}</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Top Players on Each Team -->
+    <div class="players-grid">
+      <mat-card class="panel">
+        <h3><mat-icon>star</mat-icon> {{ game.awayTriCode }} Top Players</h3>
+        <div class="player-list">
+          @for (entry of awayTopSkaters; track entry.player.id) {
+            <a class="player-row" [routerLink]="['/player', entry.player.id]">
+              <div class="p-info">
+                <strong>{{ entry.player.fullName }}</strong>
+                <span class="p-meta">{{ entry.player.positionCode }} &bull; #{{ entry.player.sweaterNumber || entry.player.primaryNumber || '—' }}</span>
+              </div>
+              <div class="p-stats">
+                @if (entry.stat) {
+                  <span>{{ entry.stat.goals }}G {{ entry.stat.assists }}A <strong>{{ entry.stat.points }}P</strong></span>
+                }
+                <span class="ovr-badge">{{ entry.player.attributes?.overall ?? 75 }} OVR</span>
+              </div>
+            </a>
+          }
+          @if (awayStarter; as g) {
+            <a class="player-row goalie" [routerLink]="['/player', g.player.id]">
+              <div class="p-info">
+                <strong>{{ g.player.fullName }}</strong>
+                <span class="p-meta">G &bull; Projected Starter</span>
+              </div>
+              <div class="p-stats">
+                @if (g.stat) {
+                  <span>{{ g.stat.wins }}-{{ g.stat.losses }}-{{ g.stat.otLosses }} &bull; {{ savePct(g.stat) }} SV%</span>
+                }
+                <span class="ovr-badge">{{ g.player.attributes?.overall ?? 78 }} OVR</span>
+              </div>
+            </a>
+          }
+        </div>
+      </mat-card>
+
+      <mat-card class="panel">
+        <h3><mat-icon>star</mat-icon> {{ game.homeTriCode }} Top Players</h3>
+        <div class="player-list">
+          @for (entry of homeTopSkaters; track entry.player.id) {
+            <a class="player-row" [routerLink]="['/player', entry.player.id]">
+              <div class="p-info">
+                <strong>{{ entry.player.fullName }}</strong>
+                <span class="p-meta">{{ entry.player.positionCode }} &bull; #{{ entry.player.sweaterNumber || entry.player.primaryNumber || '—' }}</span>
+              </div>
+              <div class="p-stats">
+                @if (entry.stat) {
+                  <span>{{ entry.stat.goals }}G {{ entry.stat.assists }}A <strong>{{ entry.stat.points }}P</strong></span>
+                }
+                <span class="ovr-badge">{{ entry.player.attributes?.overall ?? 75 }} OVR</span>
+              </div>
+            </a>
+          }
+          @if (homeStarter; as g) {
+            <a class="player-row goalie" [routerLink]="['/player', g.player.id]">
+              <div class="p-info">
+                <strong>{{ g.player.fullName }}</strong>
+                <span class="p-meta">G &bull; Projected Starter</span>
+              </div>
+              <div class="p-stats">
+                @if (g.stat) {
+                  <span>{{ g.stat.wins }}-{{ g.stat.losses }}-{{ g.stat.otLosses }} &bull; {{ savePct(g.stat) }} SV%</span>
+                }
+                <span class="ovr-badge">{{ g.player.attributes?.overall ?? 78 }} OVR</span>
+              </div>
+            </a>
+          }
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Head-to-Head Matchup History -->
+    <mat-card class="panel">
+      <div class="history-head">
+        <h3><mat-icon>history</mat-icon> Matchup History</h3>
+        <span class="muted">{{ seriesSummary }}</span>
+      </div>
+
+      @if (matchupHistory.length > 0) {
+        <div class="history-list">
+          @for (h of matchupHistory; track $index) {
+            <div class="history-row">
+              <span class="h-date">{{ h.date }}</span>
+              <span class="h-phase">{{ h.phase }}</span>
+              <span class="h-score">
+                <strong [class.win]="h.winnerTriCode === h.awayTriCode">{{ h.awayTriCode }} {{ h.awayGoals }}</strong>
+                &ndash;
+                <strong [class.win]="h.winnerTriCode === h.homeTriCode">{{ h.homeGoals }} {{ h.homeTriCode }}</strong>
+              </span>
+              <span class="h-tag">{{ h.tag }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="muted">No previous meetings between {{ game.awayTriCode }} and {{ game.homeTriCode }} yet in this franchise.</p>
+      }
+    </mat-card>
+
+    <!-- Box Score Stars if played -->
+    @if (playedSim?.stars?.length) {
+      <mat-card class="panel">
+        <h3><mat-icon>emoji_events</mat-icon> Three Stars of the Game</h3>
+        <div class="stars-row">
+          @for (s of playedSim!.stars; track s.rank) {
+            <div class="star-card">
+              <span class="star-rank">#{{ s.rank }}</span>
+              <div>
+                <strong>{{ s.fullName }} ({{ s.teamTriCode }})</strong>
+                <span class="star-summary">{{ s.summary }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card>
+    }
+  } @else {
+    <mat-card class="empty-card">
+      <p>Game matchup not found.</p>
+      <a mat-flat-button color="primary" routerLink="/franchise">Back to Franchises</a>
+    </mat-card>
+  }
+</div>

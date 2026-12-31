@@ -1,19 +1,14 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { MatSelect } from '@angular/material/select';
-import { MatOption } from '@angular/material/core';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DatabaseService } from '../../services/database.service';
 import { LiveGameScore, NhlApiService } from '../../services/nhl-api.service';
-import { Franchise, SimulatedGame, Team } from '../../models/models';
+import { Franchise, SimulatedGame } from '../../models/models';
 import { PlayerSpotlightComponent } from '../player-spotlight/player-spotlight.component';
 
 @Component({
@@ -23,16 +18,10 @@ import { PlayerSpotlightComponent } from '../player-spotlight/player-spotlight.c
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     RouterLink,
     MatCardModule,
     MatButtonModule,
     MatIcon,
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatSelect,
-    MatOption,
     MatProgressSpinner,
     PlayerSpotlightComponent
   ]
@@ -45,20 +34,13 @@ export class DashboardComponent implements OnInit {
   franchises: Franchise[] = [];
   activeFranchise?: Franchise;
   recentGames: SimulatedGame[] = [];
-  teams: Team[] = [];
   summary = { teams: 0, players: 0, franchises: 0, games: 0 };
-
-  // Start new franchise form
-  newFranchiseName = '';
-  newFranchiseTeamId?: number;
-  newFranchiseDifficulty: Franchise['difficulty'] = 'pro';
 
   private cdr = inject(ChangeDetectorRef);
 
   constructor(
     private db: DatabaseService,
-    private nhlApi: NhlApiService,
-    private router: Router
+    private nhlApi: NhlApiService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -67,23 +49,16 @@ export class DashboardComponent implements OnInit {
   }
 
   async loadDashboardData(): Promise<void> {
-    const [teams, franchises, games, summary] = await Promise.all([
-      this.db.getTeams(),
+    const [franchises, games, summary] = await Promise.all([
       this.db.getFranchises(),
       this.db.getGames(),
       this.db.getStatsSummary()
     ]);
 
-    this.teams = teams;
     this.franchises = franchises;
     this.activeFranchise = franchises[0];
     this.recentGames = games.slice(0, 5);
     this.summary = summary;
-
-    if (!this.newFranchiseTeamId && teams.length) {
-      const phi = teams.find(t => t.triCode === 'PHI') || teams[0];
-      this.newFranchiseTeamId = phi.id;
-    }
     this.cdr.detectChanges();
   }
 
@@ -102,25 +77,6 @@ export class DashboardComponent implements OnInit {
       this.loadingScores = false;
       this.cdr.detectChanges();
     }
-  }
-
-  async startNewFranchise(): Promise<void> {
-    const team = this.teams.find(t => t.id === this.newFranchiseTeamId);
-    if (!team) return;
-
-    const name = this.newFranchiseName.trim() || `${team.teamName} Dynasty`;
-    const id = await this.db.createFranchise({
-      name,
-      teamId: team.id,
-      teamTriCode: team.triCode,
-      teamName: team.fullName,
-      season: this.nhlApi.getCurrentSeason(),
-      difficulty: this.newFranchiseDifficulty,
-      salaryCapEnabled: true
-    });
-
-    this.newFranchiseName = '';
-    this.router.navigate(['/franchise', id]);
   }
 
   formatGameState(score: LiveGameScore): string {

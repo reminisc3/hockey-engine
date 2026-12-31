@@ -138,36 +138,19 @@
         </div>
       </div>
 
-      <form class="new-franchise-form" (ngSubmit)="startNewFranchise()">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Franchise Name</mat-label>
-          <input matInput [(ngModel)]="newFranchiseName" name="franchiseName" placeholder="e.g. Broad Street Revival">
-        </mat-form-field>
+      <p class="muted">
+        Pick your team and customize franchise settings including trade difficulty, sim engine scoring, salary cap rules, draft length, and more.
+      </p>
 
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Select Team</mat-label>
-          <mat-select [(ngModel)]="newFranchiseTeamId" name="franchiseTeam">
-            @for (team of teams; track team.id) {
-              <mat-option [value]="team.id">{{ team.triCode }} &mdash; {{ team.fullName }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Difficulty</mat-label>
-          <mat-select [(ngModel)]="newFranchiseDifficulty" name="difficulty">
-            <mat-option value="rookie">Rookie</mat-option>
-            <mat-option value="pro">Pro</mat-option>
-            <mat-option value="all-star">All-Star</mat-option>
-            <mat-option value="superstar">Superstar</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        <button mat-flat-button color="primary" type="submit" [disabled]="!newFranchiseTeamId">
+      <div class="franchise-actions" style="margin-top: 1rem;">
+        <a mat-flat-button color="primary" routerLink="/franchise/new">
           <mat-icon>rocket_launch</mat-icon>
-          Create Franchise
-        </button>
-      </form>
+          Create New Franchise
+        </a>
+        <a mat-stroked-button routerLink="/franchise">
+          Manage Franchises
+        </a>
+      </div>
     </mat-card>
   </div>
 </div>

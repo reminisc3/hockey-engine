@@ -9,6 +9,9 @@ export interface FranchiseRecord {
 
 export type SeasonPhase = 'preseason' | 'regular' | 'playoffs' | 'offseason';
 
+export type TradeDifficulty = 'easy' | 'normal' | 'hard';
+export type SimScoringSetting = 'low' | 'normal' | 'high';
+
 export type ContractClause = 'NONE' | 'NTC' | 'M-NTC' | 'NMC';
 
 export type ScheduleViewMode = 'board' | 'calendar';
@@ -218,6 +221,10 @@ export interface Franchise {
   gamesPlayed: number;
   difficulty: 'rookie' | 'pro' | 'all-star' | 'superstar';
   salaryCapEnabled: boolean;
+  tradeDifficulty?: TradeDifficulty;
+  simScoring?: SimScoringSetting;
+  injuriesEnabled?: boolean;
+  autoSignFreeAgents?: boolean;
 
   // Extended franchise state (optional for backward compatibility with older saves)
   seasonNumber?: number;

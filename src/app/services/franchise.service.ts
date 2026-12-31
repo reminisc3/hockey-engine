@@ -13,6 +13,7 @@ import {
   PlayoffBracket,
   PlayoffSeries,
   ScheduledGame,
+  SeasonPhase,
   SimulatedGame,
   Team,
   TradeAsset,
@@ -26,6 +27,15 @@ import { GameService } from './game.service';
 export const DEFAULT_SALARY_CAP = 95_500_000;
 export const PRESEASON_GAME_COUNT = 6;
 export const REGULAR_SEASON_GAME_COUNT = 84;
+export const DRAFT_DAY_1_ISO = '06-25';
+export const DRAFT_DAY_2_ISO = '06-26';
+
+export interface DraftDateInfo {
+  year: number;
+  day1: string; // YYYY-06-25
+  day2: string; // YYYY-06-26
+  label: string; // June 25–26, YYYY
+}
 
 export interface TeamCapSummary {
   capCeiling: number;
@@ -196,6 +206,22 @@ export class FranchiseService {
     }
     if (!franchise.salaryCap) {
       franchise.salaryCap = DEFAULT_SALARY_CAP;
+      changed = true;
+    }
+    if (!franchise.tradeDifficulty) {
+      franchise.tradeDifficulty = 'normal';
+      changed = true;
+    }
+    if (!franchise.simScoring) {
+      franchise.simScoring = 'normal';
+      changed = true;
+    }
+    if (franchise.injuriesEnabled === undefined) {
+      franchise.injuriesEnabled = true;
+      changed = true;
+    }
+    if (franchise.autoSignFreeAgents === undefined) {
+      franchise.autoSignFreeAgents = true;
       changed = true;
     }
     if (!franchise.scheduleViewMode) {
@@ -837,8 +863,9 @@ export class FranchiseService {
       const aOvr = this.gameService.computeTeamRatings(aRoster).overall;
 
       // Fast probabilistic league sim for CPU vs CPU pace
-      const hExp = 2.95 + (hOvr - aOvr) * 0.055 + 0.12;
-      const aExp = 2.95 + (aOvr - hOvr) * 0.055;
+      const scoreMult = franchise.simScoring === 'low' ? 0.85 : franchise.simScoring === 'high' ? 1.18 : 1.0;
+      const hExp = (2.95 + (hOvr - aOvr) * 0.055 + 0.12) * scoreMult;
+      const aExp = (2.95 + (aOvr - hOvr) * 0.055) * scoreMult;
       const hGoals = Math.max(0, Math.round(hExp + (Math.random() - 0.5) * 4.2));
       const aGoals = Math.max(0, Math.round(aExp + (Math.random() - 0.5) * 4.2));
 
@@ -891,7 +918,14 @@ export class FranchiseService {
     const homeRoster = this.getFranchiseRoster(franchise, homeTeam.triCode, basePlayers);
     const awayRoster = this.getFranchiseRoster(franchise, awayTeam.triCode, basePlayers);
 
-    const sim = this.gameService.simulateWithRosters(homeTeam, homeRoster, awayTeam, awayRoster, franchise.id);
+    const sim = this.gameService.simulateWithRosters(
+      homeTeam,
+      homeRoster,
+      awayTeam,
+      awayRoster,
+      franchise.id,
+      franchise.simScoring || 'normal'
+    );
     const savedId = await this.db.saveGame(sim, true);
     sim.id = savedId;
 
@@ -985,6 +1019,99 @@ export class FranchiseService {
     }
 
     return 0;
+  }
+
+  async simRestOfPlayoffs(franchise: Franchise, teams: Team[], basePlayers: Player[]): Promise<void> {
+    if (!franchise.playoffs) {
+      this.startPlayoffsInMemory(franchise, teams);
+    }
+    let guard = 0;
+    while (franchise.playoffs && !franchise.playoffs.championTriCode && guard < 10) {
+      await this.simPlayoffRound(franchise, teams, basePlayers);
+      guard++;
+    }
+  }
+
+  async advanceToPhase(
+    franchise: Franchise,
+    targetPhase: SeasonPhase,
+    teams: Team[],
+    basePlayers: Player[]
+  ): Promise<{ simulatedGames: number }> {
+    const order: SeasonPhase[] = ['preseason', 'regular', 'playoffs', 'offseason'];
+    const currentIdx = order.indexOf(franchise.phase || 'regular');
+    const targetIdx = order.indexOf(targetPhase);
+    let simulatedGames = 0;
+
+    if (targetIdx <= currentIdx) {
+      return { simulatedGames: 0 };
+    }
+
+    // Step 1: Finish preseason if advancing past it
+    if ((franchise.phase || 'preseason') === 'preseason' && targetIdx >= order.indexOf('regular')) {
+      const preGames = (franchise.schedule || []).filter(g => g.phase === 'preseason' && !g.played);
+      for (const g of preGames) {
+        await this.simScheduledGame(franchise, g, teams, basePlayers, false);
+        simulatedGames++;
+      }
+      franchise.phase = 'regular';
+    }
+
+    // Step 2: Finish regular season if advancing past it
+    if (franchise.phase === 'regular' && targetIdx >= order.indexOf('playoffs')) {
+      const regGames = (franchise.schedule || []).filter(g => g.phase === 'regular' && !g.played);
+      for (const g of regGames) {
+        await this.simScheduledGame(franchise, g, teams, basePlayers, false);
+        simulatedGames++;
+      }
+      this.startPlayoffsInMemory(franchise, teams);
+    }
+
+    // Step 3: Finish playoffs & enter offseason if advancing to offseason
+    if (franchise.phase === 'playoffs' && targetPhase === 'offseason') {
+      await this.simRestOfPlayoffs(franchise, teams, basePlayers);
+      await this.startOffseason(franchise, teams, basePlayers);
+      return { simulatedGames };
+    }
+
+    await this.db.updateFranchise(franchise);
+    return { simulatedGames };
+  }
+
+  // =========================================================
+  // Draft Date & Availability Helpers
+  // =========================================================
+  getDraftDates(franchise: Franchise): DraftDateInfo {
+    const baseYear = this.getSeasonStartYear(franchise.season);
+    // When in offseason, startOffseason has already bumped season to the upcoming season
+    // (e.g. 20272028), so that year's June 25-26 is the active draft.
+    const year = franchise.phase === 'offseason' ? baseYear : baseYear + 1;
+    return {
+      year,
+      day1: `${year}-${DRAFT_DAY_1_ISO}`,
+      day2: `${year}-${DRAFT_DAY_2_ISO}`,
+      label: `June 25–26, ${year}`
+    };
+  }
+
+  isDraftAvailable(franchise: Franchise): boolean {
+    return franchise.phase === 'offseason';
+  }
+
+  getCurrentDraftDay(franchise: Franchise): { day: 1 | 2; dateLabel: string; roundsLabel: string } {
+    const info = this.getDraftDates(franchise);
+    const orderLen = Math.max(1, (franchise.draftOrder || []).length || 32);
+    const idx = franchise.draftPickIndex || 0;
+    const currentRound = Math.floor(idx / orderLen) + 1;
+    if (currentRound <= 1) {
+      return { day: 1, dateLabel: `June 25, ${info.year}`, roundsLabel: 'Day 1 • Round 1' };
+    }
+    const totalRounds = franchise.draftRounds || 3;
+    return {
+      day: 2,
+      dateLabel: `June 26, ${info.year}`,
+      roundsLabel: `Day 2 • Rounds 2–${totalRounds}`
+    };
   }
 
   // =========================================================
@@ -1106,7 +1233,14 @@ export class FranchiseService {
 
     const homeRoster = this.getFranchiseRoster(franchise, homeCode, basePlayers);
     const awayRoster = this.getFranchiseRoster(franchise, awayCode, basePlayers);
-    const sim = this.gameService.simulateWithRosters(homeTeam, homeRoster, awayTeam, awayRoster, franchise.id);
+    const sim = this.gameService.simulateWithRosters(
+      homeTeam,
+      homeRoster,
+      awayTeam,
+      awayRoster,
+      franchise.id,
+      franchise.simScoring || 'normal'
+    );
 
     const isUserSeries = series.higherSeedTriCode === franchise.teamTriCode || series.lowerSeedTriCode === franchise.teamTriCode;
     let savedId: number | undefined;
@@ -1455,6 +1589,7 @@ export class FranchiseService {
   }
 
   async makeDraftPick(franchise: Franchise, prospectId: number, persist = true): Promise<DraftPickResult | null> {
+    if (!this.isDraftAvailable(franchise)) return null;
     const order = franchise.draftOrder || [];
     const teamTriCode = this.getCurrentDraftTeam(franchise);
     if (!teamTriCode) return null;
@@ -1514,6 +1649,7 @@ export class FranchiseService {
   }
 
   async simNextDraftPick(franchise: Franchise, persist = true): Promise<DraftPickResult | null> {
+    if (!this.isDraftAvailable(franchise)) return null;
     const team = this.getCurrentDraftTeam(franchise);
     if (!team) return null;
     const available = (franchise.draftClass || [])
@@ -1531,6 +1667,7 @@ export class FranchiseService {
   }
 
   async simDraftUntilUserOrEnd(franchise: Franchise): Promise<number> {
+    if (!this.isDraftAvailable(franchise)) return 0;
     let picks = 0;
     while (!franchise.draftCompleted) {
       const team = this.getCurrentDraftTeam(franchise);
@@ -1544,6 +1681,7 @@ export class FranchiseService {
   }
 
   async simRestOfDraft(franchise: Franchise): Promise<number> {
+    if (!this.isDraftAvailable(franchise)) return 0;
     let picks = 0;
     while (!franchise.draftCompleted) {
       const res = await this.simNextDraftPick(franchise, false);
@@ -1787,7 +1925,12 @@ export class FranchiseService {
       }
     }
 
-    if (userReceivedValue > 0 && userSentValue > 0 && userSentValue < userReceivedValue * 0.72) {
+    const acceptThreshold = franchise.tradeDifficulty === 'easy'
+      ? 0.55
+      : franchise.tradeDifficulty === 'hard'
+      ? 0.88
+      : 0.72;
+    if (userReceivedValue > 0 && userSentValue > 0 && userSentValue < userReceivedValue * acceptThreshold) {
       warnings.push(`${targetTeamTriCode} may view this offer as slightly under value. Consider adding more value.`);
     }
 

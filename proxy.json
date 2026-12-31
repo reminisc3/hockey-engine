@@ -3,6 +3,7 @@
       "target": "https://api-web.nhle.com/v1",
       "secure": true,
       "changeOrigin": true,
+      "followRedirects": true,
       "pathRewrite": {
         "^/api-web/nhl": ""
       }
@@ -11,6 +12,7 @@
         "target": "https://api.nhle.com",
         "secure": true,
         "changeOrigin": true,
+        "followRedirects": true,
         "pathRewrite": {
           "^/api/nhl": ""
         }
